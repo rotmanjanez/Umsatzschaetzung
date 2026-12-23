@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -220,6 +221,7 @@ public static class ZoomPan
         {
             var buttons = e.GetCurrentPoint(viewer).Properties;
             if (buttons.IsRightButtonPressed) return;
+            if (e.Source is Visual pressed && OnScrollBar(pressed)) return;
             if (buttons.IsLeftButtonPressed && e.Source is Visual source && InText(source)) return;
             viewer.Focus(NavigationMethod.Pointer);
             grab = e.GetPosition(viewer);
@@ -263,6 +265,10 @@ public static class ZoomPan
             }
             e.Handled = true;
         }
+
+        // The bars take the pointer themselves: captured for panning, an arrow would never see its
+        // release and go on scrolling.
+        static bool OnScrollBar(Visual source) => source.GetSelfAndVisualAncestors().Any(v => v is ScrollBar);
 
         static bool InText(Visual source) => source is TextBox || source.GetVisualAncestors().Any(v => v is TextBox);
     }

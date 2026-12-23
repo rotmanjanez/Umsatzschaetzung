@@ -59,7 +59,7 @@ public partial class MappingView : Screen
     protected override int Page => (int)Tab.Mapping;
 
     readonly MappingModel model = new();
-    bool refreshing;
+    bool refreshing, catchUpDue;
     int refreshes;
     Stamp? drawn;
 
@@ -87,11 +87,11 @@ public partial class MappingView : Screen
     // can only name them after a reload.
     async void Reload(bool catchUp = false)
     {
+        catchUpDue |= catchUp;
         var item = Revealing();
         if (Stale() && !await Session.LoadRules(Ct)) return;
         await Refresh();
         if (item is not null) Reveal.Row(Groups, model.Groups.FirstOrDefault(g => g.Key == item));
-        if (catchUp) MapOpen();
     }
 
     bool Stale() =>
@@ -100,17 +100,27 @@ public partial class MappingView : Screen
 
     async void MapOpen() => await model.MapOpen(Session, Ct);
 
+    // The catch-up asked for on entering waits for the first refresh that draws the list with the
+    // rules known: the one entering started may be overtaken by another, or run before they are loaded.
+    async Task Refresh()
+    {
+        if (!await Draw() || !catchUpDue || !IsActive || Session.Rules is null) return;
+        catchUpDue = false;
+        MapOpen();
+    }
+
+    // False if a later refresh overtook this one and draws the list in its place.
     // The open position stays open, and its detail untouched unless the refresh changed its mapping.
     // One that changed state moved away in the list, so the next open position takes its place;
     // the hint about what was just assigned stays until another position is picked.
-    async Task Refresh()
+    async Task<bool> Draw()
     {
         var stamp = Session.Stamp;
-        if (drawn == stamp) return;
+        if (drawn == stamp) return true;
         var at = ++refreshes;
         var (kase, rs) = (Session.Case, Session.Rules);
         var groups = await Task.Run(LineGroup.Later(kase, rs));
-        if (at != refreshes) return;
+        if (at != refreshes) return false;
         drawn = stamp;
         var kept = Groups.SelectedItem as LineGroup;
         var focused = Groups.IsKeyboardFocusWithin;
@@ -129,11 +139,12 @@ public partial class MappingView : Screen
         {
             Detail.Show(null);
             if (focused) Groups.Focus();
-            return;
+            return true;
         }
         if (moved || again.MappingId != kept!.MappingId) Detail.Show(again);
         Groups.ScrollIntoView(again, null);
         if (focused) Groups.Focus();
+        return true;
     }
 
     void GroupSelected(object? sender, SelectionChangedEventArgs e)
