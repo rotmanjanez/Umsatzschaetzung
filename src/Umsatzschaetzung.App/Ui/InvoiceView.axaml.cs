@@ -42,8 +42,9 @@ public sealed class LineRow : Observable
         quantity = Format.Milli(line.Quantity);
         unit = line.UnitCode;
         name = line.Name;
-        unitPrice = Format.UnitPrice(line.UnitPrice, line.PriceBaseQty, line.UnitCode);
-        lineNet = Format.Cents(line.LineNet);
+        var printed = line.AsPrinted();
+        unitPrice = Format.UnitPrice(printed.UnitPrice, line.PriceBaseQty, line.UnitCode);
+        lineNet = Format.Cents(printed.LineTotal);
         vat = Format.Bp(line.Vat);
     }
 
@@ -66,8 +67,8 @@ public sealed class LineRow : Observable
 
     public string UnitLabel => Units.Label(unit);
     public string Name { get => name; set { if (Set(ref name, value)) Line.Name = value; } }
-    public string UnitPrice { get => unitPrice; set { if (Set(ref unitPrice, value) && Input.Micro(value) is { } v) Line.UnitPrice = v; } }
-    public string LineNet { get => lineNet; set { if (Set(ref lineNet, value) && Input.Cents(value) is { } v) Line.LineNet = v; } }
+    public string UnitPrice { get => unitPrice; set { if (Set(ref unitPrice, value) && Input.Micro(value) is { } v) Line.Printed = Line.AsPrinted() with { UnitPrice = v }; } }
+    public string LineNet { get => lineNet; set { if (Set(ref lineNet, value) && Input.Cents(value) is { } v) Line.Printed = Line.AsPrinted() with { LineTotal = v }; } }
     public string Vat { get => vat; set { if (Set(ref vat, value) && Input.Bp(value) is { } v) Line.Vat = v; } }
 
     public string? RowFlag => rowFlag;
@@ -121,7 +122,8 @@ public sealed class TotalRow(string label, Field of) : Observable
     public string Label => label;
     public Field Field => of;
     public long? Value { get; private set; }
-    public string Stated { get => stated; set { if (Set(ref stated, value)) Value = Input.Cents(value); } }
+    // Value first: whoever hears of the change reads it.
+    public string Stated { get => stated; set { Value = Input.Cents(value); Set(ref stated, value); } }
     public string Sum { get => sum; set => Set(ref sum, value); }
     public string? Flag { get => flag; set { if (Set(ref flag, value)) Raise(nameof(Flagged)); } }
     public bool Flagged => flag is not null;
@@ -365,6 +367,7 @@ public partial class InvoiceView : Screen
         model.Supplier = invoice.SupplierName;
         model.Number = invoice.Number;
         model.Date = Format.Date(invoice.Date);
+        ShowAmountHeader(invoice);
         ShowTotals();
         model.FileName = invoice.FileName;
         model.State = Checks.Of(invoice);
@@ -382,6 +385,12 @@ public partial class InvoiceView : Screen
         }
         applying = false;
     }
+
+    // The positions stand as the document prints them, so the header says which amounts these are.
+    // An edit not yet settled sets Printed whichever they are, so it takes a normalized invoice.
+    void ShowAmountHeader(Invoice normalized) =>
+        Lines.Columns.Single(c => c.SortMemberPath == nameof(LineRow.LineNet)).Header =
+            normalized.Lines.Exists(l => l.Printed is not null) ? "Brutto" : "Netto";
 
     void ShowPeriod()
     {
@@ -432,13 +441,14 @@ public partial class InvoiceView : Screen
     Invoice Current()
     {
         invoice.Lines = model.Lines.Select(r => r.Line).ToList();
+        InvoiceMath.Normalize(invoice);
         return invoice;
     }
 
     async Task Check()
     {
         if (Session.Case is null) return;
-        var req = new VerifyReq(Session.Case.Id, Current(), Intent.Check, null, null);
+        var req = new VerifyReq(Session.Case.Id, Copy(Current()), Intent.Check, null, null);
         await Session.Run(async () => ApplyTotals(await Session.Service.Invoices.Verify(req, Ct)));
     }
 
@@ -464,20 +474,22 @@ public partial class InvoiceView : Screen
     {
         var now = Snapshot(Current());
         if (now == recorded) return;
-        var item = Touched(Json.Deserialize<Invoice>(recorded), invoice);
+        var item = Touched(Json.Deserialize<Invoice>(recorded), Json.Deserialize<Invoice>(now));
         History.Record(At(item), new InvoiceChange(this, recorded, now));
         recorded = now;
     }
 
     const string LineItem = "line:";
 
-    // The first value that differs, for undoing the change to point at it.
+    // The first value that differs, for undoing the change to point at it. Lines are compared as
+    // printed: one correction can turn the net amounts of all of them.
     static string Touched(Invoice was, Invoice now)
     {
         if (was.SupplierName != now.SupplierName) return nameof(SupplierBox);
         if (was.Number != now.Number) return nameof(NumberBox);
         if (was.Date != now.Date) return nameof(DateBox);
         if (was.StatedNet != now.StatedNet || was.StatedGross != now.StatedGross) return nameof(Totals);
+        foreach (var l in was.Lines.Concat(now.Lines)) l.ResetToPrinted();
         for (var i = 0; i < Math.Max(was.Lines.Count, now.Lines.Count); i++)
             if (i >= was.Lines.Count || i >= now.Lines.Count || Json.Serialize(was.Lines[i]) != Json.Serialize(now.Lines[i]))
                 return LineItem + i;
@@ -557,6 +569,7 @@ public partial class InvoiceView : Screen
     {
         invoice.NetTotal = v.Invoice.NetTotal;
         invoice.GrossTotal = v.Invoice.GrossTotal;
+        ShowAmountHeader(v.Invoice);
         ShowTotals();
         ApplyFlags(v.Flags, v.Blocked);
     }

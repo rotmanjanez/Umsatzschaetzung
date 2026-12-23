@@ -41,7 +41,20 @@ public sealed class InvoiceLine
     public long LineNet { get; set; }
     public long Vat { get; set; }
     public string? MappingId { get; set; }
+    // Only where the document's prices include VAT, see InvoiceMath.Normalize; the amounts above
+    // are net either way.
+    public Printed? Printed { get; set; }
+
+    public Printed AsPrinted() => Printed ?? new(UnitPrice, LineNet);
+
+    public void ResetToPrinted()
+    {
+        (UnitPrice, LineNet) = AsPrinted();
+        Printed = null;
+    }
 }
+
+public sealed record Printed(long UnitPrice, long LineTotal);
 
 // Die Rechnungszeilen, die in die Kalkulation eingegangen sind: ohne die Zeilen ohne
 // Zuordnung, die, deren Produkt weder verkauft wird noch in einem verkauften steckt, und Pfand und Leergut.
@@ -167,6 +180,39 @@ public static class InvoiceMath
             gross += RoundDiv(b * rate, Bp.Full);
         return (net, gross);
     }
+
+    // A scan is stored and shown as the document prints it, and calculated with net amounts. Whether
+    // the prices include VAT is not stored: it follows from the printed totals, where the net reading
+    // meets neither and the gross one meets one to the cent. So this runs on loading and after edits.
+    public static void Normalize(Invoice inv)
+    {
+        foreach (var l in inv.Lines) l.ResetToPrinted();
+        if (inv.Source != Source.Scan) return;
+        (inv.NetTotal, inv.GrossTotal) = LineTotals(inv.Lines);
+        var sum = inv.NetTotal;
+        var net = inv.Lines.GroupBy(l => l.Vat).Sum(g => WithoutVat(g.Sum(l => l.LineNet), g.Key));
+        // As with the tax, some suppliers round each position instead and add those up.
+        var each = inv.Lines.Sum(l => WithoutVat(l.LineNet, l.Vat));
+        if (inv.StatedNet == sum || inv.StatedGross == inv.GrossTotal
+            || (inv.StatedNet != net && inv.StatedNet != each && inv.StatedGross != sum)) return;
+        var perLine = inv.StatedNet == each && each != net;
+        (inv.NetTotal, inv.GrossTotal) = (perLine ? each : net, sum);
+        // Otherwise each position takes what the net of its rate's running total grows by, so
+        // together they are the net total to the cent.
+        var sums = new Dictionary<long, long>();
+        foreach (var l in inv.Lines)
+        {
+            l.Printed = l.AsPrinted();
+            var before = sums.GetValueOrDefault(l.Vat);
+            var after = sums[l.Vat] = before + l.LineNet;
+            l.LineNet = perLine ? WithoutVat(l.LineNet, l.Vat) : WithoutVat(after, l.Vat) - WithoutVat(before, l.Vat);
+            l.UnitPrice = WithoutVat(l.UnitPrice, l.Vat);
+        }
+    }
+
+    // A rate of -100 % or below is a typing error and leaves nothing to divide by.
+    public static long WithoutVat(long gross, long vat) =>
+        vat <= -Bp.Full ? gross : RoundDiv(gross * Bp.Full, Bp.Full + vat);
 
     // Quantity in milli, unit price in micro per PriceBaseQty milli, net in cents.
     public static long LineNet(long quantity, long unitPrice, long priceBaseQty) =>

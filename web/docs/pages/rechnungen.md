@@ -32,7 +32,7 @@ Seiten in Reihenfolge; ein Bild ist immer genau eine Seite.
 
 - Lieferant, Rechnungsnummer, Datum
 - je Position: Menge, Einheit, Bezeichnung, Artikelnummer, Einzelpreis,
-  Nettobetrag, Umsatzsteuersatz
+  Gesamtpreis, Umsatzsteuersatz
 - die auf dem Beleg ausgewiesene Netto- und Bruttosumme
 
 Die ausgewiesenen Summen sind der Maßstab. Nur an ihnen lässt sich erkennen,
@@ -71,6 +71,23 @@ passen, nicht umgekehrt.
 
 Nach dem Bestätigen trägt die Rechnung **Durchgesehen am …**, eine
 automatisch übernommene **Ohne Durchsicht übernommen am …**. Der Bericht nennt beides.
+
+### Preise inkl. MwSt
+
+Manche Belege drucken Einzel- und Gesamtpreise einschließlich Umsatzsteuer. Das
+Programm erkennt es daran, dass die Positionen nur so auf eine ausgewiesene Summe
+führen; die Spalte heißt dann **Brutto** statt **Netto**. Die Felder zeigen
+immer, was der Beleg druckt. Kalkulation, Bericht und CSV rechnen mit den
+Nettobeträgen.
+
+Ist eine Position oder Summe falsch gelesen, geht diese Rechnung nicht auf und
+die Preise gelten als netto. Mit der Korrektur stellt sich die Spalte von selbst
+um.
+
+Steht nur eine Bruttosumme fest und kein Nettobetrag, weist das Programm darauf
+hin, dass es die Preise als brutto wertet: Ein als Brutto gelesener Nettobetrag
+sähe genauso aus. Den Hinweis erledigt der eingetragene Nettobetrag; bestätigen
+lässt sich die Rechnung auch mit ihm.
 
 ## Scanqualität
 

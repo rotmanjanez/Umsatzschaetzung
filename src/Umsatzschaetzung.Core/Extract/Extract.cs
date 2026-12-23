@@ -18,6 +18,7 @@ public static class Extractor
             return Assemble.Invoice(tagged, pages);
         }, ct);
         if (reread is not null) await Gaps.Fill(pages, reread, ct);
+        InvoiceMath.Normalize(inv);
         Distribute(pages, Check.Invoice(inv));
         return inv;
     }

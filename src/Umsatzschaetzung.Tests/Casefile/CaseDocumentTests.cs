@@ -1,5 +1,6 @@
 using Umsatzschaetzung.Casefile;
 using Umsatzschaetzung.Model;
+using Umsatzschaetzung.Tests.Rulestore;
 
 namespace Umsatzschaetzung.Tests.Casefile;
 
@@ -334,6 +335,38 @@ public class CaseDocumentTests
         Assert.Equal(!meanwhile, got.Mappings.ContainsKey("map-auto"));
         Assert.Equal(meanwhile ? (null, 0) : ("regeln", 9), (got.MappedStore, got.MappedAt));
         Assert.Equal((got.MappedStore, got.MappedAt, at.AddMinutes(1)), (now.MappedStore, now.MappedAt, now.UpdatedAt));
+    }
+
+    [Fact]
+    public void GrossPricesAreStoredAsPrintedAndLoadedNet()
+    {
+        using var tmp = new TempDir();
+        var store = new CaseStore(tmp.Path);
+        var c = Cases.Minimal("fall-1");
+        c.Invoices =
+        [
+            new Invoice
+            {
+                Id = "re-1", Source = Source.Scan, StatedGross = 1190,
+                Lines = [new InvoiceLine { No = 1, Name = "Cola", Quantity = 1000, UnitCode = "H87", UnitPrice = 11_900_000, PriceBaseQty = 1000, LineNet = 1190, Vat = 1900 }],
+            },
+        ];
+        store.Save(c);
+
+        for (var i = 0; i < 2; i++)
+        {
+            c = store.Load("fall-1");
+            Assert.Equal((1000L, 1190L), (c.Invoices[0].NetTotal, c.Invoices[0].GrossTotal));
+            var line = Assert.Single(c.Invoices[0].Lines);
+            Assert.Equal((10_000_000L, 1000L, new Printed(11_900_000, 1190)), (line.UnitPrice, line.LineNet, line.Printed));
+            using (var db = Sql.Open(tmp.Sub("fall-1.db")))
+            using (var cmd = db.CreateCommand())
+            {
+                cmd.CommandText = "SELECT unit_price || ' ' || line_net FROM invoice_line";
+                Assert.Equal("11900000 1190", cmd.ExecuteScalar());
+            }
+            store.Save(c);
+        }
     }
 
     [Fact]

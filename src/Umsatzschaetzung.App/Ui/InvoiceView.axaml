@@ -179,7 +179,7 @@
                             </DataGridTemplateColumn.CellTemplate>
                             <DataGridTemplateColumn.CellEditingTemplate>
                                 <DataTemplate x:DataType="ui:LineRow">
-                                    <TextBox Text="{Binding LineNet, Mode=TwoWay}" Theme="{StaticResource NumberBox}" AutomationProperties.Name="Netto"/>
+                                    <TextBox Text="{Binding LineNet, Mode=TwoWay}" Theme="{StaticResource NumberBox}" AutomationProperties.Name="Gesamtpreis"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellEditingTemplate>
                         </DataGridTemplateColumn>

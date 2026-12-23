@@ -102,7 +102,7 @@ hat dasselbe Format.
 | `no_revenue` | Produkte ohne Umsatz, etwa Reinigungsmittel | |
 | `case_mapping` | Zuordnungen, die das Programm selbst getroffen hat | wie `mapping` in `rules.db` |
 | `invoice` | Rechnungen | Summen in Cent. `stated_net`, `stated_gross` leer: der Beleg druckt keine. `verified_at` leer: nicht durchgesehen |
-| `invoice_line` | Rechnungszeilen | `quantity` in Tausendsteln, `unit_price` in Millionstel Euro je `price_base_qty`, `line_net` in Cent, `vat` in Basispunkten |
+| `invoice_line` | Rechnungszeilen | `quantity` in Tausendsteln, `unit_price` in Millionstel Euro je `price_base_qty`, `line_net` in Cent, `vat` in Basispunkten. Bei Scans stehen die Beträge, wie der Beleg sie druckt; enthalten sie Umsatzsteuer, passt ihre Summe nur so zu `stated_net` oder `stated_gross` |
 | `document` | die eingelesene Datei, PDF oder XML | |
 | `reading_*` | was der Scan gelesen hat | Kästen in Pixeln der gelesenen Seite; `confidence` von 0 bis 1; `turn` in Grad; `scale` als Verhältnis, `skew` und `settle` in Grad |
 

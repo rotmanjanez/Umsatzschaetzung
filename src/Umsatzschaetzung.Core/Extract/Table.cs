@@ -31,6 +31,8 @@ public sealed class Table
         public int Col => Cells.Count == 0 ? 0
             : Cells.GroupBy(c => c.Col).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First().Key;
         public string HeadText => string.Join(" ", Head.Select(c => c.Text));
+        // Also where the heading stands on an earlier page.
+        public bool Headed { get => field || HeadText != ""; init; }
     }
 
     readonly List<Column> columns = [];
@@ -45,7 +47,7 @@ public sealed class Table
         var table = new Table();
         if (previous is not null && !rows.Any(r => r[0].Role == Role.ColumnHeader))
             foreach (var c in previous.columns)
-                table.columns.Add(new Column { X0 = c.X0, X1 = c.X1, Meaning = c.Meaning, Decided = c.Decided });
+                table.columns.Add(new Column { X0 = c.X0, X1 = c.X1, Meaning = c.Meaning, Decided = c.Decided, Headed = c.Headed });
 
         var cells = rows.Select(r => (Role: r[0].Role, Cells: Cells(r))).ToList();
         foreach (var (role, list) in cells)
@@ -147,6 +149,9 @@ public sealed class Table
 
     static string Norm(string s) => Punct.Replace(s.ToLowerInvariant(), "");
 
+    // "Einzelpreis" over "€", "USt." over "%": the mark says what the column counts in, not what it is.
+    static readonly Regex Marks = new("(?:%|€|eur)+$");
+
     // Longest key first, so "Artikelnummer" is the article id and "Artikel" the name.
     static readonly (string Key, Field? Meaning)[] Headings = Keys(
         (Field.Quantity, "Menge Anz Anzahl Stk Stück Mge Liefermenge Qty"),
@@ -168,6 +173,23 @@ public sealed class Table
     {
         var key = Norm(text);
         if (key == "") return (false, null);
+        if (Marks.Match(key) is { Success: true, Index: > 0 } mark)
+        {
+            var (hit, meaning) = Named(key[..mark.Index]);
+            if (mark.Value.Contains('%')) return (hit, meaning);
+            // The tax in money is neither the rate nor a price, and "Stk. €" is a price, not a count.
+            return meaning switch
+            {
+                Field.Vat => (true, null),
+                Field.Quantity or Field.Unit => (false, null),
+                _ => (hit, meaning),
+            };
+        }
+        return Named(key);
+    }
+
+    static (bool Hit, Field? Meaning) Named(string key)
+    {
         foreach (var (k, meaning) in Headings)
             if (key == k) return (true, meaning);
         foreach (var (k, meaning) in Headings)
@@ -192,7 +214,10 @@ public sealed class Table
         return edits + (a.Length - i) + (b.Length - j) <= 1;
     }
 
-    static readonly Regex Amount = new(@"^[-€]?\s*\d{1,3}(?:[.\s]\d{3})*[,.]\d{2}\s*(?:€|EUR)?-?$");
+    // Two decimals, or the four some suppliers print unit prices with. Those only after a comma:
+    // "104.2310" is an article number.
+    static readonly Regex Amount = new(@"^[-€]?\s*\d{1,3}(?:[.\s]\d{3})*(?:[,.]\d{2}|,\d{4})\s*(?:€|EUR)?-?$");
+    static readonly Regex Bare = new(@"^\d{1,2}(?:[,.]\d{1,4})?$");
     static readonly Regex Count = new(@"^\d{1,4}(?:[,.]\d{1,3})?(?:\s+\p{L}+\.?)?$");
     static readonly Regex Code = new(@"^(?=.*\d)[A-Za-z0-9][A-Za-z0-9.\-/]+$");
     static readonly Regex Integer = new(@"^\d{1,4}$");
@@ -322,14 +347,39 @@ public sealed class Table
             Claim(Field.Quantity, best.Q!);
             Claim(Field.UnitPrice, best.P!);
             Claim(Field.LineNet, best.N!);
+            Rates(counts, amounts);
             return;
         }
+        Rates(counts, amounts);
         var free = amounts.Where(c => !c.Decided).ToList();
         if (!columns.Any(c => c.Meaning == Field.LineNet) && free.Count > 0) Fix(free[^1], Field.LineNet);
         free = amounts.Where(c => !c.Decided).ToList();
         if (!columns.Any(c => c.Meaning == Field.UnitPrice) && free.Count > 0) Fix(free[^1], Field.UnitPrice);
         if (!columns.Any(c => c.Meaning == Field.Quantity))
             foreach (var c in counts.Where(c => !c.Decided).Take(1)) Fix(c, Field.Quantity);
+    }
+
+    // A VAT column without its percent sign: "19,00" looks like an amount, "19,0" and "19" like a
+    // quantity. What the price, the net and the quantity still need is left to them, and a column
+    // under a heading of its own, "Rabatt" or "Bestellt", is what that says.
+    void Rates(List<Column> counts, List<Column> amounts)
+    {
+        if (columns.Any(c => c.Meaning == Field.Vat)) return;
+        int Missing(Field meaning) => columns.Any(c => c.Meaning == meaning) ? 0 : 1;
+        var spare = amounts.Count(c => !c.Decided) - Missing(Field.UnitPrice) - Missing(Field.LineNet);
+        if (spare < 0) return;
+        var rates = counts.Where(c => !c.Decided).Skip(Missing(Field.Quantity)).Where(c => !c.Headed && AllRates(c, 700, 1900)).ToList();
+        if (spare > 0) rates.AddRange(amounts.Where(c => !c.Decided && !c.Headed && AllRates(c, 500, 700, 1600, 1900)));
+        if (rates is [var rate]) Fix(rate, Field.Vat);
+    }
+
+    // Nothing but zeros is a discount column rather than a rate.
+    static bool AllRates(Column c, params long[] known)
+    {
+        var texts = Texts(c);
+        if (!texts.All(Bare.IsMatch)) return false;
+        var values = texts.Select(t => Parse.Number(t, Parse.ScaleBp)).ToList();
+        return values.Any(v => v != 0) && values.All(v => v == 0 || known.Contains(v));
     }
 
     List<Column> Candidates(Field meaning, List<Column> open)

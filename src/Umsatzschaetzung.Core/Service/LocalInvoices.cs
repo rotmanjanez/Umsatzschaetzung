@@ -39,7 +39,7 @@ sealed class LocalInvoices(RuleStore rules, LocalCases cases, LocalMapping mappi
         var (pages, draft) = await Read(fileName, data, ct);
         draft.Id = Ids.New();
         draft.FileName = fileName;
-        (draft.NetTotal, draft.GrossTotal) = InvoiceMath.LineTotals(draft.Lines);
+        InvoiceMath.Normalize(draft);
         var kase = cases.Find(caseId);
         await mapping.Lines(rules.Load().With(kase?.Mappings), draft, kase?.Taxpayer.Gewerbe ?? "", false, kase?.Mappings ?? [], ct);
         return new OcrResp(draft.Id, pages, draft);
@@ -59,8 +59,7 @@ sealed class LocalInvoices(RuleStore rules, LocalCases cases, LocalMapping mappi
     {
         var inv = req.Invoice;
         if (inv.Id == "") inv.Id = Ids.New();
-        if (inv.Source == Model.Source.Scan)
-            (inv.NetTotal, inv.GrossTotal) = InvoiceMath.LineTotals(inv.Lines);
+        InvoiceMath.Normalize(inv);
         var flags = Check.Invoice(inv);
         var blocked = flags.Any(f => Check.Blocks(inv, f));
         var confirm = req.Intent switch

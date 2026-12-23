@@ -665,6 +665,8 @@ public sealed partial class CaseStore(string dir)
                     Verification = r.IsDBNull(11) ? null : new Verification { At = When(r, 11), Auto = r.GetBoolean(12) },
                     Lines = lines.GetValueOrDefault(r.GetString(0), []),
                 }));
+            // Ohne Zeilen gibt es nichts abzuleiten, die gespeicherten Summen bleiben.
+            foreach (var inv in c.Invoices.Where(i => i.Lines.Count > 0)) InvoiceMath.Normalize(inv);
             Defaults(c);
             Validate(c);
             return c;
@@ -808,7 +810,8 @@ public sealed partial class CaseStore(string dir)
     }
 
     // Eine Belegzeile steht zweimal: wie sie im Fall gespeichert ist und wie der Scan sie gelesen hat.
-    // Zugeordnet wird nur die gespeicherte.
+    // Zugeordnet wird nur die gespeicherte. Beträge stehen, wie der Beleg sie druckt; ob sie die
+    // Umsatzsteuer enthalten, ergibt sich beim Laden, siehe InvoiceMath.Normalize.
     const string LineColumns = "no, name, seller_article_id, gtin, quantity, unit_code, unit_price, "
         + "price_base_qty, line_net, vat";
 
@@ -817,8 +820,8 @@ public sealed partial class CaseStore(string dir)
     static (string Name, object? Value)[] LineArgs(InvoiceLine l, params (string Name, object? Value)[] own) =>
     [
         ("@no", l.No), ("@name", l.Name), ("@article", l.SellerArticleId), ("@gtin", l.Gtin),
-        ("@qty", l.Quantity), ("@unit", l.UnitCode), ("@price", l.UnitPrice), ("@base", l.PriceBaseQty),
-        ("@net", l.LineNet), ("@vat", l.Vat), ("@mapping", l.MappingId),
+        ("@qty", l.Quantity), ("@unit", l.UnitCode), ("@price", l.AsPrinted().UnitPrice), ("@base", l.PriceBaseQty),
+        ("@net", l.AsPrinted().LineTotal), ("@vat", l.Vat), ("@mapping", l.MappingId),
         .. own,
     ];
 

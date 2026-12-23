@@ -360,4 +360,155 @@ public class TableTests
     [InlineData(Field.Quantity, "4", ",", "4 ,")]
     public void OnlyANumberContinuesANumberAndOnlyWithASeparator(Field field, string had, string text, string joined) =>
         Assert.Equal(joined, Table.Join(field, had, text));
+
+    [Theory]
+    [InlineData("Einzelpreis €", "USt. %")]
+    [InlineData("Einzelpreis EUR", "MwSt.%")]
+    [InlineData("Enzelpreis €", "USt %")]
+    public void AMarkUnderTheHeadingDoesNotHideIt(string price, string vat)
+    {
+        var item = Texts(Items(new Sheet()
+            .Cells(Role.ColumnHeader, (100, "Menge"), (300, "Bezeichnung"), (600, vat), (750, price), (950, "Gesamt €"))
+            .Cells(Role.LineItem, (100, "2"), (300, "Tomaten rot"), (600, "7,00"), (750, "3,50"), (950, "7,10")))[0]);
+        Assert.Equal(("7,00", "3,50", "7,10"), (item[Field.Vat], item[Field.UnitPrice], item[Field.LineNet]));
+    }
+
+    [Fact]
+    public void AUnitPriceMayHaveFourDecimals()
+    {
+        var items = Items(new Sheet()
+            .Cells(Role.LineItem, (100, "2"), (300, "Tomaten"), (700, "3,4990"), (900, "7,00"))
+            .Cells(Role.LineItem, (100, "10"), (300, "Semmel"), (700, "0,4000"), (900, "4,00")));
+        Row(items[0], "2", null, "Tomaten", "3,4990", "7,00");
+        Row(items[1], "10", null, "Semmel", "0,4000", "4,00");
+    }
+
+    [Theory]
+    [InlineData("19,00", "7,00")]
+    [InlineData("19,0", "7,0")]
+    [InlineData("19.0", "7.0")]
+    [InlineData("19", "7")]
+    [InlineData("19,0%", "7,0%")]
+    [InlineData("19 %", "7 %")]
+    public void AVatColumnIsRecognisedHoweverTheRateIsPrinted(string full, string reduced)
+    {
+        var items = Items(new Sheet()
+            .Cells(Role.LineItem, (100, "2"), (300, "Cola"), (600, full), (750, "3,50"), (900, "7,00"))
+            .Cells(Role.LineItem, (100, "10"), (300, "Semmel"), (600, reduced), (750, "0,40"), (900, "4,00")));
+        Row(items[0], "2", null, "Cola", "3,50", "7,00");
+        Assert.Equal(full, items[0][Field.Vat].Text);
+        Assert.Equal(reduced, items[1][Field.Vat].Text);
+    }
+
+    [Theory]
+    [InlineData("19,00")]
+    [InlineData("19,0")]
+    [InlineData("19")]
+    public void AVatColumnIsRecognisedWhereNoRowAddsUp(string rate)
+    {
+        var items = Items(new Sheet()
+            .Cells(Role.LineItem, (100, "2"), (300, "Cola"), (600, rate), (750, "3,50"), (900, "9,99"))
+            .Cells(Role.LineItem, (100, "10"), (300, "Semmel"), (600, rate), (750, "0,40"), (900, "9,98")));
+        Row(items[0], "2", null, "Cola", "3,50", "9,99");
+        Assert.Equal(rate, items[0][Field.Vat].Text);
+    }
+
+    [Fact]
+    public void AQuantityOfSevenIsNotAVatRate()
+    {
+        var adds = Items(new Sheet().Cells(Role.LineItem, (100, "7"), (300, "Cola"), (750, "2,00"), (900, "14,00")))[0];
+        Row(adds, "7", null, "Cola", "2,00", "14,00");
+        Assert.DoesNotContain(Field.Vat, adds.Keys);
+        var not = Items(new Sheet().Cells(Role.LineItem, (100, "7"), (300, "Cola"), (750, "2,00"), (900, "14,99")))[0];
+        Row(not, "7", null, "Cola", "2,00", "14,99");
+        Assert.DoesNotContain(Field.Vat, not.Keys);
+    }
+
+    [Fact]
+    public void APriceThatCouldBeARateStaysThePrice()
+    {
+        var item = Items(new Sheet().Cells(Role.LineItem, (100, "3"), (300, "Cola"), (750, "7,00"), (900, "20,00")))[0];
+        Row(item, "3", null, "Cola", "7,00", "20,00");
+        Assert.DoesNotContain(Field.Vat, item.Keys);
+    }
+
+    [Fact]
+    public void TheFirstCountStaysTheQuantityWhereNoRowAddsUp()
+    {
+        var item = Items(new Sheet().Cells(Role.LineItem, (100, "7"), (300, "Cola"), (600, "6"), (750, "2,00"), (900, "14,99")))[0];
+        Row(item, "7", null, "Cola", "2,00", "14,99");
+        Assert.DoesNotContain(Field.Vat, item.Keys);
+    }
+
+    [Theory]
+    [InlineData("Rabatt", "5,00", "14,00")]
+    [InlineData("Rabatt %", "5,00", "14,00")]
+    [InlineData("Bestellt", "7", "14,00")]
+    [InlineData("Rabatt", "5,00", "13,30")]
+    [InlineData("Bestellt", "7", "13,30")]
+    public void AColumnUnderAnotherHeadingIsNotTheVat(string heading, string value, string net)
+    {
+        var item = Items(new Sheet()
+            .Cells(Role.ColumnHeader, (100, "Menge"), (300, "Bezeichnung"), (600, heading), (750, "Einzelpreis"), (900, "Gesamt"))
+            .Cells(Role.LineItem, (100, "4"), (300, "Cola"), (600, value), (750, "3,50"), (900, net)))[0];
+        Row(item, "4", null, "Cola", "3,50", net);
+        Assert.DoesNotContain(Field.Vat, item.Keys);
+    }
+
+    [Theory]
+    [InlineData("Listenpreis", "4,10", "5,00")]
+    [InlineData("Bestellt", "4", "7")]
+    public void AColumnUnderAnotherHeadingIsNotTheVatOnLaterPagesEither(string heading, string first, string later)
+    {
+        Sheet Line(Sheet sheet, string value) => sheet
+            .Cells(Role.LineItem, (100, "4"), (300, "Cola"), (600, value), (750, "3,50"), (900, "14,00"));
+        var one = Table.Read(Line(new Sheet().Cells(Role.ColumnHeader,
+            (100, "Menge"), (300, "Bezeichnung"), (600, heading), (750, "Einzelpreis"), (900, "Gesamt")), first).Words, null);
+        var two = Table.Read(Line(new Sheet(), later).Words, one);
+        var three = Table.Read(Line(new Sheet(), later).Words, two);
+        foreach (var item in new[] { two.Items[0], three.Items[0] })
+        {
+            Row(item, "4", null, "Cola", "3,50", "14,00");
+            Assert.DoesNotContain(Field.Vat, item.Keys);
+        }
+    }
+
+    [Theory]
+    [InlineData("Stk. €")]
+    [InlineData("Stück EUR")]
+    public void AnAmountPerPieceIsThePriceNotTheQuantity(string heading)
+    {
+        var items = Items(new Sheet()
+            .Cells(Role.ColumnHeader, (100, "Menge"), (200, "Einheit"), (300, "Bezeichnung"), (700, heading), (900, "Gesamt €"))
+            .Cells(Role.LineItem, (100, "2"), (200, "Fl"), (300, "Cola"), (700, "3,50"), (900, "7,00"))
+            .Cells(Role.LineItem, (100, "3,250"), (200, "kg"), (300, "Tomaten"), (700, "2,00"), (900, "6,50")));
+        Row(items[0], "2", "Fl", "Cola", "3,50", "7,00");
+        Row(items[1], "3,250", "kg", "Tomaten", "2,00", "6,50");
+    }
+
+    [Theory]
+    [InlineData("USt €")]
+    [InlineData("MwSt €")]
+    [InlineData("MwSt. EUR")]
+    public void ATaxInMoneyIsNotTheRate(string heading)
+    {
+        var item = Items(new Sheet()
+            .Cells(Role.ColumnHeader, (100, "Menge"), (300, "Bezeichnung"), (600, heading), (750, "Einzelpreis €"), (900, "Gesamt €"))
+            .Cells(Role.LineItem, (100, "2"), (300, "Cola"), (600, "1,33"), (750, "3,50"), (900, "7,00")))[0];
+        Row(item, "2", null, "Cola", "3,50", "7,00");
+        Assert.DoesNotContain(Field.Vat, item.Keys);
+    }
+
+    [Fact]
+    public void FourDigitsAfterADotAreAnArticleNumber()
+    {
+        var item = Items(new Sheet().Cells(Role.LineItem, (100, "104.2310"), (300, "Cola"), (600, "2"), (750, "3,50"), (900, "7,00")))[0];
+        Assert.Equal("104.2310", item[Field.ArticleId].Text);
+        Assert.Equal(("2", "3,50", "7,00"), (item[Field.Quantity].Text, item[Field.UnitPrice].Text, item[Field.LineNet].Text));
+    }
+
+    [Fact]
+    public void AColumnOfZerosIsNotTheVat() =>
+        Assert.DoesNotContain(Field.Vat, Items(new Sheet()
+            .Cells(Role.LineItem, (100, "2"), (300, "Cola"), (600, "0,00"), (750, "3,50"), (900, "7,00")))[0].Keys);
 }

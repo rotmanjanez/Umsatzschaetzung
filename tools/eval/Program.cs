@@ -56,7 +56,7 @@ foreach (var variation in rows == "" ? Corpus.ReadDumps(corpus) : Corpus.ReadRow
             : p.Words);
     var pages = tagged.Select(_ => new OcrPage()).ToList();
     var got = Assemble.Invoice(tagged, pages);
-    (got.NetTotal, got.GrossTotal) = InvoiceMath.LineTotals(got.Lines);
+    InvoiceMath.Normalize(got);
     var flags = Check.Invoice(got);
     var auto = Check.Complete(got, flags);
     if (auto) accepted++;

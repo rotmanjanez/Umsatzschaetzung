@@ -310,4 +310,40 @@ public class AssembleTests
         Assert.Empty(pages[0].Header);
         Assert.Empty(Assemble.Invoice([], []).Lines);
     }
+
+    static Sheet Taxed(Sheet sheet) => sheet
+        .Cells(Role.ColumnHeader, (100, "Menge"), (200, "Einheit"), (300, "Bezeichnung"), (600, "USt. %"), (700, "Einzelpreis €"), (900, "Gesamt €"))
+        .Cells(Role.LineItem, (100, "2"), (200, "kg"), (300, "Tomaten rot"), (600, "7,00"), (700, "3,50"), (900, "7,00"))
+        .Cells(Role.LineItem, (100, "10"), (200, "Stk"), (300, "Cola"), (600, "19,00"), (700, "1,40"), (900, "14,00"));
+
+    [Fact]
+    public void PositionsPrintedIncludingVatBecomeNetAndCheckClean()
+    {
+        var (inv, pages) = Read(Totals(Taxed(Head(new Sheet())), "18,30", "21,00"));
+        InvoiceMath.Normalize(inv);
+        Assert.Equal((1830L, 2100L), (inv.StatedNet, inv.StatedGross));
+        Assert.Equal([654L, 1176L], inv.Lines.Select(l => l.LineNet));
+        Assert.Equal([new Printed(3_500_000, 700), new Printed(1_400_000, 1400)], inv.Lines.Select(l => l.Printed));
+        Assert.Equal(inv.Lines, pages[0].Lines.Select(l => l.Parsed));
+        var flags = Check.Invoice(inv);
+        Assert.Empty(flags);
+        Assert.True(Check.Complete(inv, flags));
+    }
+
+    [Theory]
+    [InlineData("11,00", "11,77", false)]
+    [InlineData("10,28", "11,00", true)]
+    [InlineData("10,28", "17,00", true)]
+    [InlineData("70,28", "11,00", true)]
+    [InlineData("70,28", "17,00", false)]
+    [InlineData("11,00", "17,00", false)]
+    public void PricesIncludeVatOnlyWhereAPrintedTotalSaysSo(string net, string gross, bool included)
+    {
+        var sheet = Totals(Columns(Head(new Sheet()))
+            .Cells(Role.LineItem, (100, "2"), (200, "kg"), (300, "Tomaten rot"), (700, "3,50"), (900, "7,00"))
+            .Cells(Role.LineItem, (100, "10"), (200, "Stk"), (300, "Semmel"), (700, "0,40"), (900, "4,00")), net, gross);
+        var inv = Read(sheet).Invoice;
+        InvoiceMath.Normalize(inv);
+        Assert.All(inv.Lines, l => Assert.Equal(included, l.Printed is not null));
+    }
 }

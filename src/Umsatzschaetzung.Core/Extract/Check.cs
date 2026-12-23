@@ -7,13 +7,14 @@ public static class Check
     // Line nets and line sums reproduce the document's own integer arithmetic to the cent. The
     // gross total does not: suppliers either apply each rate once to its share of the net or round
     // the tax per position and add those up, which differ by a cent on half-way lines. Both count.
+    // Where the printed prices include VAT, they add up to the gross themselves.
     // A mismatch sits on every cell of its formula, since any of them may be the misread one.
     public static List<Flag> Invoice(Invoice inv)
     {
         var flags = new List<Flag>();
         var net = inv.StatedNet ?? inv.NetTotal;
         var gross = inv.StatedGross ?? inv.GrossTotal;
-        long sum = 0, lineTax = 0;
+        long sum = 0, lineTax = 0, printed = 0;
         var bases = new Dictionary<long, long>();
         foreach (var l in inv.Lines)
         {
@@ -24,11 +25,13 @@ public static class Check
                 flags.Add(new Flag { Code = "zero", LineNo = l.No, Field = Field.Quantity, Message = $"Zeile {l.No}: Menge ist null" });
             if (l.UnitCode == "")
                 flags.Add(new Flag { Code = "no_unit", LineNo = l.No, Field = Field.Unit, Message = $"Zeile {l.No}: Einheit fehlt" });
-            var expected = InvoiceMath.LineNet(l.Quantity, l.UnitPrice, l.PriceBaseQty);
-            if (expected != l.LineNet)
+            printed += l.Printed?.LineTotal ?? 0;
+            var (price, total) = l.AsPrinted();
+            var expected = InvoiceMath.LineNet(l.Quantity, price, l.PriceBaseQty);
+            if (expected != total)
                 flags.AddRange(Cells(
                     "line_total",
-                    $"Zeile {l.No}: Menge × Einzelpreis ergibt {Format.Cents(expected)}, Gesamtpreis ist {Format.Cents(l.LineNet)}",
+                    $"Zeile {l.No}: Menge × Einzelpreis ergibt {Format.Cents(expected)}, Gesamtpreis ist {Format.Cents(total)}",
                     [(l.No, Field.Quantity), (l.No, Field.UnitPrice), (l.No, Field.LineNet)]));
         }
         if (net <= 0)
@@ -40,13 +43,19 @@ public static class Check
                 "sum_net",
                 $"Summe der Positionen {Format.Cents(sum)} weicht vom Nettobetrag {Format.Cents(net)} ab",
                 [(0, Field.NetTotal), .. inv.Lines.Select(l => (l.No, Field.LineNet))]));
+        // A net total misread as the gross looks just like prices including VAT.
+        if (inv.StatedNet is null && inv.Lines.Exists(l => l.Printed is not null))
+            flags.AddRange(Cells(
+                "gross_prices",
+                $"Die Positionen ergeben den Bruttobetrag {Format.Cents(gross)}, ein Nettobetrag fehlt: Preise gelten als brutto",
+                [(0, Field.GrossTotal), (0, Field.NetTotal)]));
         if (inv.Lines.Count > 0)
         {
             var single = bases.Count == 1 ? bases.Keys.Single() : (long?)null;
             var expected = net + (single is { } vat
                 ? InvoiceMath.RoundDiv(net * vat, Bp.Full)
                 : bases.Sum(b => InvoiceMath.RoundDiv(b.Value * b.Key, Bp.Full)));
-            if (expected != gross && net + lineTax != gross)
+            if (expected != gross && net + lineTax != gross && (printed == 0 || printed != gross))
                 flags.AddRange(Cells(
                     "gross_check",
                     $"Netto {Format.Cents(net)} zzgl. {(single is { } rate ? Format.Bp(rate) + " " : "")}MwSt ergibt {Format.Cents(expected)}, Bruttobetrag ist {Format.Cents(gross)}",

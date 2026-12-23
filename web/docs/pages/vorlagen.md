@@ -540,6 +540,7 @@ mit der installierten Version überein. Als JSON Schema:
 | `lineNet` | Zahl |
 | `vat` | Zahl |
 | `mappingId` | Text? |
+| `printed` | [Printed](#m-printed)? |
 
 ### EstimateGroup { #m-estimategroup }
 
@@ -660,6 +661,13 @@ mit der installierten Version überein. Als JSON Schema:
 |---|---|
 | `productId` | Text |
 | `qty` | Zahl |
+
+### Printed { #m-printed }
+
+| Feld | Typ |
+|---|---|
+| `unitPrice` | Zahl |
+| `lineTotal` | Zahl |
 
 ### RoutePart { #m-routepart }
 
