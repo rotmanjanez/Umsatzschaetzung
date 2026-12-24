@@ -121,7 +121,7 @@ Eine Datei ist eine Rechnung. Mehrseitige Rechnungen als eine PDF mit allen Seit
 ## Was aus einem Scan gelesen wird
 
 - Lieferant, Rechnungsnummer, Datum
-- je Position: Menge, Einheit, Bezeichnung, Artikelnummer, Einzelpreis, Nettobetrag, Umsatzsteuersatz
+- je Position: Menge, Einheit, Bezeichnung, Artikelnummer, Einzelpreis, Gesamtpreis, Umsatzsteuersatz
 - die auf dem Beleg ausgewiesene Netto- und Bruttosumme
 
 Die ausgewiesenen Summen sind der Maßstab. Nur an ihnen lässt sich erkennen, ob die Lesung eine Zeile übersehen hat.
@@ -146,6 +146,14 @@ Jede Änderung wird sofort gespeichert. Eine schon durchgesehene Rechnung, die n
 Das Häkchen ist gesperrt, solange eine Zeile nicht aufgeht oder die Summe der Positionen vom Nettobetrag abweicht und der Beleg keinen Nettobetrag lesbar ausweist. Ein ausgewiesener Betrag ist verbindlich; die Zeilen müssen zu ihm passen, nicht umgekehrt.
 
 Nach dem Bestätigen trägt die Rechnung **Durchgesehen am …**, eine automatisch übernommene **Ohne Durchsicht übernommen am …**. Der Bericht nennt beides.
+
+### Preise inkl. MwSt
+
+Manche Belege drucken Einzel- und Gesamtpreise einschließlich Umsatzsteuer. Das Programm erkennt es daran, dass die Positionen nur so auf eine ausgewiesene Summe führen; die Spalte heißt dann **Brutto** statt **Netto**. Die Felder zeigen immer, was der Beleg druckt. Kalkulation, Bericht und CSV rechnen mit den Nettobeträgen.
+
+Ist eine Position oder Summe falsch gelesen, geht diese Rechnung nicht auf und die Preise gelten als netto. Mit der Korrektur stellt sich die Spalte von selbst um.
+
+Steht nur eine Bruttosumme fest und kein Nettobetrag, weist das Programm darauf hin, dass es die Preise als brutto wertet: Ein als Brutto gelesener Nettobetrag sähe genauso aus. Den Hinweis erledigt der eingetragene Nettobetrag; bestätigen lässt sich die Rechnung auch mit ihm.
 
 ## Scanqualität
 
@@ -704,20 +712,20 @@ Jede Regel trägt `valid_from`, `valid_to`, `changed_at`, `changed_by` und `rev`
 
 Die Datei heißt wie die Bezeichnung der Prüfung. Eine weitergegebene Prüfung hat dasselbe Format.
 
-| Tabelle                       | Inhalt                                             | Maßstab und Sonderwerte                                                                                                                                                                                                     |
-| ----------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fall`                        | eine Zeile: Eckdaten, Steuerpflichtiger, Zeitraum  | `mapped_store` und `mapped_at` nennen den Stand der Regeln, gegen den zuletzt zugeordnet wurde; `mapped_at = 0`: noch nie. `template_id` leer: Standardvorlage. `app_version`: Programmversion, die zuletzt geschrieben hat |
-| `declared`                    | erklärter Umsatz je Steuersatz                     | `vat` in Basispunkten, `net` in Cent                                                                                                                                                                                        |
-| `inventory`                   | Anfangs- und Endbestand                            | `opening`, `closing` in ganzen `unit`                                                                                                                                                                                       |
-| `case_product`, `case_recipe` | Verkaufspreise und eigene Rezepturen               | `gross_price` in Cent, `0` oder weniger: Preis fehlt. `recipe_basis` ist die Prüfsumme der Katalogrezeptur, von der kopiert wurde; leer: es gilt die des Katalogs                                                           |
-| `yield_choice`                | gewählte Ertragsregel je Produkt oder Kategorie    | `yield_rule_id` leer: kein Abzug                                                                                                                                                                                            |
-| `pinned`                      | fest vorgegebene Portionen                         | ganze Portionen                                                                                                                                                                                                             |
-| `no_revenue`                  | Produkte ohne Umsatz, etwa Reinigungsmittel        |                                                                                                                                                                                                                             |
-| `case_mapping`                | Zuordnungen, die das Programm selbst getroffen hat | wie `mapping` in `rules.db`                                                                                                                                                                                                 |
-| `invoice`                     | Rechnungen                                         | Summen in Cent. `stated_net`, `stated_gross` leer: der Beleg druckt keine. `verified_at` leer: nicht durchgesehen                                                                                                           |
-| `invoice_line`                | Rechnungszeilen                                    | `quantity` in Tausendsteln, `unit_price` in Millionstel Euro je `price_base_qty`, `line_net` in Cent, `vat` in Basispunkten                                                                                                 |
-| `document`                    | die eingelesene Datei, PDF oder XML                |                                                                                                                                                                                                                             |
-| `reading_*`                   | was der Scan gelesen hat                           | Kästen in Pixeln der gelesenen Seite; `confidence` von 0 bis 1; `turn` in Grad; `scale` als Verhältnis, `skew` und `settle` in Grad                                                                                         |
+| Tabelle                       | Inhalt                                             | Maßstab und Sonderwerte                                                                                                                                                                                                                                                      |
+| ----------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fall`                        | eine Zeile: Eckdaten, Steuerpflichtiger, Zeitraum  | `mapped_store` und `mapped_at` nennen den Stand der Regeln, gegen den zuletzt zugeordnet wurde; `mapped_at = 0`: noch nie. `template_id` leer: Standardvorlage. `app_version`: Programmversion, die zuletzt geschrieben hat                                                  |
+| `declared`                    | erklärter Umsatz je Steuersatz                     | `vat` in Basispunkten, `net` in Cent                                                                                                                                                                                                                                         |
+| `inventory`                   | Anfangs- und Endbestand                            | `opening`, `closing` in ganzen `unit`                                                                                                                                                                                                                                        |
+| `case_product`, `case_recipe` | Verkaufspreise und eigene Rezepturen               | `gross_price` in Cent, `0` oder weniger: Preis fehlt. `recipe_basis` ist die Prüfsumme der Katalogrezeptur, von der kopiert wurde; leer: es gilt die des Katalogs                                                                                                            |
+| `yield_choice`                | gewählte Ertragsregel je Produkt oder Kategorie    | `yield_rule_id` leer: kein Abzug                                                                                                                                                                                                                                             |
+| `pinned`                      | fest vorgegebene Portionen                         | ganze Portionen                                                                                                                                                                                                                                                              |
+| `no_revenue`                  | Produkte ohne Umsatz, etwa Reinigungsmittel        |                                                                                                                                                                                                                                                                              |
+| `case_mapping`                | Zuordnungen, die das Programm selbst getroffen hat | wie `mapping` in `rules.db`                                                                                                                                                                                                                                                  |
+| `invoice`                     | Rechnungen                                         | Summen in Cent. `stated_net`, `stated_gross` leer: der Beleg druckt keine. `verified_at` leer: nicht durchgesehen                                                                                                                                                            |
+| `invoice_line`                | Rechnungszeilen                                    | `quantity` in Tausendsteln, `unit_price` in Millionstel Euro je `price_base_qty`, `line_net` in Cent, `vat` in Basispunkten. Bei Scans stehen die Beträge, wie der Beleg sie druckt; enthalten sie Umsatzsteuer, passt ihre Summe nur so zu `stated_net` oder `stated_gross` |
+| `document`                    | die eingelesene Datei, PDF oder XML                |                                                                                                                                                                                                                                                                              |
+| `reading_*`                   | was der Scan gelesen hat                           | Kästen in Pixeln der gelesenen Seite; `confidence` von 0 bis 1; `turn` in Grad; `scale` als Verhältnis, `skew` und `settle` in Grad                                                                                                                                          |
 
 Löscht man eine Rechnung, bleiben `document` und `reading_*` bis zum nächsten Start stehen, damit sich das Löschen zurücknehmen lässt; eine weitergegebene Prüfung enthält sie nicht. `secure_delete` überschreibt den frei gewordenen Platz.
 
@@ -1223,19 +1231,20 @@ Die folgenden Abschnitte werden aus dem Programmcode erzeugt und stimmen daher m
 
 ### InvoiceLine
 
-| Feld              | Typ   |
-| ----------------- | ----- |
-| `no`              | Zahl  |
-| `name`            | Text  |
-| `sellerArticleId` | Text? |
-| `gtin`            | Text? |
-| `quantity`        | Zahl  |
-| `unitCode`        | Text  |
-| `unitPrice`       | Zahl  |
-| `priceBaseQty`    | Zahl  |
-| `lineNet`         | Zahl  |
-| `vat`             | Zahl  |
-| `mappingId`       | Text? |
+| Feld              | Typ                    |
+| ----------------- | ---------------------- |
+| `no`              | Zahl                   |
+| `name`            | Text                   |
+| `sellerArticleId` | Text?                  |
+| `gtin`            | Text?                  |
+| `quantity`        | Zahl                   |
+| `unitCode`        | Text                   |
+| `unitPrice`       | Zahl                   |
+| `priceBaseQty`    | Zahl                   |
+| `lineNet`         | Zahl                   |
+| `vat`             | Zahl                   |
+| `mappingId`       | Text?                  |
+| `printed`         | [Printed](#m-printed)? |
 
 ### EstimateGroup
 
@@ -1356,6 +1365,13 @@ Die folgenden Abschnitte werden aus dem Programmcode erzeugt und stimmen daher m
 | ----------- | ---- |
 | `productId` | Text |
 | `qty`       | Zahl |
+
+### Printed
+
+| Feld        | Typ  |
+| ----------- | ---- |
+| `unitPrice` | Zahl |
+| `lineTotal` | Zahl |
 
 ### RoutePart
 
@@ -1848,7 +1864,7 @@ Eine Rechnung nennt die Ware so, wie der Lieferant sie nennt: „Frankenbräu Pi
 
 ## Die Liste
 
-Auf **2. Zuordnung** wechseln. Links stehen alle Artikel der Prüfung, jeder einmal, auch wenn er auf 25 Rechnungen vorkommt. Darüber steht die Bilanz: `7 offen, 115 automatisch, 0 manuell`.
+Auf **2. Zuordnung** wechseln. Links stehen alle Artikel der Prüfung, jeder einmal, auch wenn er auf 25 Rechnungen vorkommt. Darüber steht die Bilanz: `6 offen, 112 automatisch, 0 manuell`.
 
 Die erste Spalte ist der Status. So wie die Liste zu Beginn sortiert ist, stehen die offenen oben:
 
@@ -1891,16 +1907,16 @@ Danach ist **Frühkartoffeln festkochend 12,5 kg** dran. **Kartoffeln × 12,5 kg
 
 ## Was offen bleiben darf
 
-Bleiben **Petersilie glatt, Bund**, **Leberkäse am Stück, ungebacken** und **Putenbrustfilet frisch**. Beim Leberkäse hat der Scan die Einheit als „K8“ gelesen, beim Putenbrustfilet auf einer Rechnung „kg“ als „Keg“, also Fass; ohne verlässliche Einheit gibt es keinen verlässlichen Faktor. Die übrigen Rechnungen beider Artikel sind richtig gelesen und zugeordnet. Bei der Petersilie lässt sich aus „Bund“ nicht lesen, wie viel drin ist, und der Einkauf fällt kaum ins Gewicht.
+Bleiben **Petersilie glatt, Bund** und **Putenbrustfilet frisch**. Beim Putenbrustfilet hat der Scan auf einer Rechnung „kg“ als „Keg“ gelesen, also Fass; ohne verlässliche Einheit gibt es keinen verlässlichen Faktor. Die übrigen Rechnungen des Artikels sind richtig gelesen und zugeordnet. Bei der Petersilie lässt sich aus „Bund“ nicht lesen, wie viel drin ist, und der Einkauf fällt kaum ins Gewicht.
 
 Nicht jede Position muss zugeordnet sein: Was offen bleibt, zählt nicht zum Wareneinsatz, und die Kalkulation führt es unter **Nicht in der Umsatzschätzung** auf, damit es nicht unbemerkt verloren geht. Wo der Faktor erst geschätzt werden müsste und der Einkauf kaum ins Gewicht fällt, ist offen lassen die ehrlichere Antwort.
 
-Am Ende steht über der Liste `3 offen`.
+Am Ende steht über der Liste `2 offen`.
 
 **Geschafft, wenn …**
 
-- über der Liste `3 offen, 115 automatisch, 4 manuell` steht
-- nur noch Petersilie, Leberkäse und Putenbrustfilet **Offen** sind
+- über der Liste `2 offen, 112 automatisch, 4 manuell` steht
+- nur noch Petersilie und Putenbrustfilet **Offen** sind
 
 **Zum Nachlesen**
 
@@ -2180,17 +2196,15 @@ In der Liste der Prüfungen steht neben der **Bp 2025** eine zweite Prüfung des
 
 ## Was die Zuordnung schon weiß
 
-Auf **2. Zuordnung** der Sonderprüfung steht über der Liste `3 offen, 74 automatisch, 2 manuell`. Bei der ersten Prüfung waren es vor der ersten Entscheidung `5 offen, 117 automatisch, 0 manuell`. Diesmal sind zwei Positionen **Manuell**, obwohl in dieser Prüfung noch niemand etwas zugeordnet hat.
+Auf **2. Zuordnung** der Sonderprüfung steht über der Liste `1 offen, 71 automatisch, 3 manuell`. Bei der ersten Prüfung waren es vor der ersten Entscheidung `6 offen, 112 automatisch, 0 manuell`. Diesmal sind drei Positionen **Manuell**, obwohl in dieser Prüfung noch niemand etwas zugeordnet hat.
 
 ## Was offen blieb, kommt wieder
 
-Offen sind **Petersilie glatt, Bund** und **Leberkäse am Stück, ungebacken**, genau die zwei, die in der ersten Prüfung offen geblieben sind: Bei der Petersilie fehlt, wie viel ein Bund wiegt, beim Leberkäse hat der Scan vom 5. Juni die Einheit wieder als „K8“ gelesen. Was nicht beantwortet wurde, kann das Programm sich nicht merken.
-
-Bei der **Kaffeesahne** ist **Sahne** schon gewählt; gefragt wird nur, wie viel Sahne ein Karton enthält. Der Scan hat den Namen des Großmarkts diesmal als „GastroMarkt C+C Großhandei“ gelesen, darum greift die Regel nicht ganz.
+Offen ist **Petersilie glatt, Bund**, die schon in der ersten Prüfung offen geblieben ist: Es fehlt, wie viel ein Bund wiegt. Was nicht beantwortet wurde, kann das Programm sich nicht merken.
 
 ## Was gelernt ist
 
-Die zwei manuellen stehen am Ende der Liste: **Schweineschnitzel natur, ausgelöst** und **2022 Domina trocken 0,75 l**, die zwei Zuordnungen, die in der ersten Prüfung entschieden wurden, der Domina auf **2. Zuordnung**, das Schnitzel auf **4. Kalkulation**. Den Domina anklicken: Unter **Aus den Regeln** steht `Zugeordnet Rotwein × 750 ml · manuell`, der Vorschlag **Rotwein × 750 ml** trägt **Aktuelle Zuordnung**. Das ist keine Vermutung mit einer Sicherheit, sondern die Regel, die das **Zuordnen** damals angelegt hat. Sie gilt für die 62 Flaschen der zwei Rechnungen dieser Prüfung genauso.
+Die drei manuellen stehen am Ende der Liste: **Kaffeesahne Portionen**, **Schweineschnitzel natur, ausgelöst** und **2022 Domina trocken 0,75 l**. Sie wurden in der ersten Prüfung entschieden, Kaffeesahne und Domina auf **2. Zuordnung**, das Schnitzel auf **4. Kalkulation**. Den Domina anklicken: Unter **Aus den Regeln** steht `Zugeordnet Rotwein × 750 ml · manuell`, der Vorschlag **Rotwein × 750 ml** trägt **Aktuelle Zuordnung**. Das ist keine Vermutung mit einer Sicherheit, sondern die Regel, die das **Zuordnen** damals angelegt hat. Sie gilt für die 62 Flaschen der zwei Rechnungen dieser Prüfung genauso.
 
 ## Die Regel-Datenbank
 
@@ -2219,7 +2233,7 @@ Die Produkte hängen über ihre Rezepte zusammen: **Schnitzel mit Pommes** ist e
 
 **Geschafft, wenn …**
 
-- auf **2. Zuordnung** der Sonderprüfung `3 offen, 74 automatisch, 2 manuell` steht
+- auf **2. Zuordnung** der Sonderprüfung `1 offen, 71 automatisch, 3 manuell` steht
 - der Domina dort **Manuell** trägt, ohne dass er in dieser Prüfung zugeordnet wurde
 - die Regeln mit ihren vier Reitern einmal offen waren und wieder geschlossen sind
 

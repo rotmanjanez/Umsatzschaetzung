@@ -10,17 +10,15 @@ In der Liste der Prüfungen steht neben der **Bp 2025** eine zweite Prüfung des
 
 ## Was die Zuordnung schon weiß
 
-Auf **2. Zuordnung** der Sonderprüfung steht über der Liste `3 offen, 74 automatisch, 2 manuell`. Bei der ersten Prüfung waren es vor der ersten Entscheidung `5 offen, 117 automatisch, 0 manuell`. Diesmal sind zwei Positionen **Manuell**, obwohl in dieser Prüfung noch niemand etwas zugeordnet hat.
+Auf **2. Zuordnung** der Sonderprüfung steht über der Liste `1 offen, 71 automatisch, 3 manuell`. Bei der ersten Prüfung waren es vor der ersten Entscheidung `6 offen, 112 automatisch, 0 manuell`. Diesmal sind drei Positionen **Manuell**, obwohl in dieser Prüfung noch niemand etwas zugeordnet hat.
 
 ## Was offen blieb, kommt wieder
 
-Offen sind **Petersilie glatt, Bund** und **Leberkäse am Stück, ungebacken**, genau die zwei, die in der ersten Prüfung offen geblieben sind: Bei der Petersilie fehlt, wie viel ein Bund wiegt, beim Leberkäse hat der Scan vom 5. Juni die Einheit wieder als „K8“ gelesen. Was nicht beantwortet wurde, kann das Programm sich nicht merken.
-
-Bei der **Kaffeesahne** ist **Sahne** schon gewählt; gefragt wird nur, wie viel Sahne ein Karton enthält. Der Scan hat den Namen des Großmarkts diesmal als „GastroMarkt C+C Großhandei“ gelesen, darum greift die Regel nicht ganz.
+Offen ist **Petersilie glatt, Bund**, die schon in der ersten Prüfung offen geblieben ist: Es fehlt, wie viel ein Bund wiegt. Was nicht beantwortet wurde, kann das Programm sich nicht merken.
 
 ## Was gelernt ist
 
-Die zwei manuellen stehen am Ende der Liste: **Schweineschnitzel natur, ausgelöst** und **2022 Domina trocken 0,75 l**, die zwei Zuordnungen, die in der ersten Prüfung entschieden wurden, der Domina auf **2. Zuordnung**, das Schnitzel auf **4. Kalkulation**. Den Domina anklicken: Unter **Aus den Regeln** steht `Zugeordnet Rotwein × 750 ml · manuell`, der Vorschlag **Rotwein × 750 ml** trägt **Aktuelle Zuordnung**. Das ist keine Vermutung mit einer Sicherheit, sondern die Regel, die das **Zuordnen** damals angelegt hat. Sie gilt für die 62 Flaschen der zwei Rechnungen dieser Prüfung genauso.
+Die drei manuellen stehen am Ende der Liste: **Kaffeesahne Portionen**, **Schweineschnitzel natur, ausgelöst** und **2022 Domina trocken 0,75 l**. Sie wurden in der ersten Prüfung entschieden, Kaffeesahne und Domina auf **2. Zuordnung**, das Schnitzel auf **4. Kalkulation**. Den Domina anklicken: Unter **Aus den Regeln** steht `Zugeordnet Rotwein × 750 ml · manuell`, der Vorschlag **Rotwein × 750 ml** trägt **Aktuelle Zuordnung**. Das ist keine Vermutung mit einer Sicherheit, sondern die Regel, die das **Zuordnen** damals angelegt hat. Sie gilt für die 62 Flaschen der zwei Rechnungen dieser Prüfung genauso.
 
 ## Die Regel-Datenbank
 
@@ -49,7 +47,7 @@ Die Produkte hängen über ihre Rezepte zusammen: **Schnitzel mit Pommes** ist e
 
 **Geschafft, wenn …**
 
-- auf **2. Zuordnung** der Sonderprüfung `3 offen, 74 automatisch, 2 manuell` steht
+- auf **2. Zuordnung** der Sonderprüfung `1 offen, 71 automatisch, 3 manuell` steht
 - der Domina dort **Manuell** trägt, ohne dass er in dieser Prüfung zugeordnet wurde
 - die Regeln mit ihren vier Reitern einmal offen waren und wieder geschlossen sind
 

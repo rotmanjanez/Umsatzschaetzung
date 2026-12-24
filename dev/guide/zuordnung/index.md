@@ -6,7 +6,7 @@ Eine Rechnung nennt die Ware so, wie der Lieferant sie nennt: „Frankenbräu Pi
 
 ## Die Liste
 
-Auf **2. Zuordnung** wechseln. Links stehen alle Artikel der Prüfung, jeder einmal, auch wenn er auf 25 Rechnungen vorkommt. Darüber steht die Bilanz: `7 offen, 115 automatisch, 0 manuell`.
+Auf **2. Zuordnung** wechseln. Links stehen alle Artikel der Prüfung, jeder einmal, auch wenn er auf 25 Rechnungen vorkommt. Darüber steht die Bilanz: `6 offen, 112 automatisch, 0 manuell`.
 
 Die erste Spalte ist der Status. So wie die Liste zu Beginn sortiert ist, stehen die offenen oben:
 
@@ -49,16 +49,16 @@ Danach ist **Frühkartoffeln festkochend 12,5 kg** dran. **Kartoffeln × 12,5 kg
 
 ## Was offen bleiben darf
 
-Bleiben **Petersilie glatt, Bund**, **Leberkäse am Stück, ungebacken** und **Putenbrustfilet frisch**. Beim Leberkäse hat der Scan die Einheit als „K8“ gelesen, beim Putenbrustfilet auf einer Rechnung „kg“ als „Keg“, also Fass; ohne verlässliche Einheit gibt es keinen verlässlichen Faktor. Die übrigen Rechnungen beider Artikel sind richtig gelesen und zugeordnet. Bei der Petersilie lässt sich aus „Bund“ nicht lesen, wie viel drin ist, und der Einkauf fällt kaum ins Gewicht.
+Bleiben **Petersilie glatt, Bund** und **Putenbrustfilet frisch**. Beim Putenbrustfilet hat der Scan auf einer Rechnung „kg“ als „Keg“ gelesen, also Fass; ohne verlässliche Einheit gibt es keinen verlässlichen Faktor. Die übrigen Rechnungen des Artikels sind richtig gelesen und zugeordnet. Bei der Petersilie lässt sich aus „Bund“ nicht lesen, wie viel drin ist, und der Einkauf fällt kaum ins Gewicht.
 
 Nicht jede Position muss zugeordnet sein: Was offen bleibt, zählt nicht zum Wareneinsatz, und die Kalkulation führt es unter **Nicht in der Umsatzschätzung** auf, damit es nicht unbemerkt verloren geht. Wo der Faktor erst geschätzt werden müsste und der Einkauf kaum ins Gewicht fällt, ist offen lassen die ehrlichere Antwort.
 
-Am Ende steht über der Liste `3 offen`.
+Am Ende steht über der Liste `2 offen`.
 
 **Geschafft, wenn …**
 
-- über der Liste `3 offen, 115 automatisch, 4 manuell` steht
-- nur noch Petersilie, Leberkäse und Putenbrustfilet **Offen** sind
+- über der Liste `2 offen, 112 automatisch, 4 manuell` steht
+- nur noch Petersilie und Putenbrustfilet **Offen** sind
 
 **Zum Nachlesen**
 

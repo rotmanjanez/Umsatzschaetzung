@@ -462,6 +462,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Durchsicht">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#preise-inkl-mwst" class="md-nav__link">
+    <span class="md-ellipsis">
+      Preise inkl. MwSt
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1555,7 +1570,7 @@ Seiten in Reihenfolge; ein Bild ist immer genau eine Seite.</p>
 <ul>
 <li>Lieferant, Rechnungsnummer, Datum</li>
 <li>je Position: Menge, Einheit, Bezeichnung, Artikelnummer, Einzelpreis,
-  Nettobetrag, Umsatzsteuersatz</li>
+  Gesamtpreis, Umsatzsteuersatz</li>
 <li>die auf dem Beleg ausgewiesene Netto- und Bruttosumme</li>
 </ul>
 <p>Die ausgewiesenen Summen sind der Maßstab. Nur an ihnen lässt sich erkennen,
@@ -1587,6 +1602,19 @@ ausweist. Ein ausgewiesener Betrag ist verbindlich; die Zeilen müssen zu ihm
 passen, nicht umgekehrt.</p>
 <p>Nach dem Bestätigen trägt die Rechnung <strong>Durchgesehen am …</strong>, eine
 automatisch übernommene <strong>Ohne Durchsicht übernommen am …</strong>. Der Bericht nennt beides.</p>
+<h3 id="preise-inkl-mwst">Preise inkl. MwSt</h3>
+<p>Manche Belege drucken Einzel- und Gesamtpreise einschließlich Umsatzsteuer. Das
+Programm erkennt es daran, dass die Positionen nur so auf eine ausgewiesene Summe
+führen; die Spalte heißt dann <strong>Brutto</strong> statt <strong>Netto</strong>. Die Felder zeigen
+immer, was der Beleg druckt. Kalkulation, Bericht und CSV rechnen mit den
+Nettobeträgen.</p>
+<p>Ist eine Position oder Summe falsch gelesen, geht diese Rechnung nicht auf und
+die Preise gelten als netto. Mit der Korrektur stellt sich die Spalte von selbst
+um.</p>
+<p>Steht nur eine Bruttosumme fest und kein Nettobetrag, weist das Programm darauf
+hin, dass es die Preise als brutto wertet: Ein als Brutto gelesener Nettobetrag
+sähe genauso aus. Den Hinweis erledigt der eingetragene Nettobetrag; bestätigen
+lässt sich die Rechnung auch mit ihm.</p>
 <h2 id="scanqualitat">Scanqualität</h2>
 <p>Die Lesung ist so gut wie der Scan. Was der Scanner nicht mitgebracht hat,
 lässt sich nachträglich nicht herstellen.</p>

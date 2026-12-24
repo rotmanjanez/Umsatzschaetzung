@@ -169,6 +169,24 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "printed": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "unitPrice": {
+                          "type": "integer"
+                        },
+                        "lineTotal": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "unitPrice",
+                        "lineTotal"
+                      ]
                     }
                   }
                 }

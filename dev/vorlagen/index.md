@@ -500,19 +500,20 @@ Die folgenden Abschnitte werden aus dem Programmcode erzeugt und stimmen daher m
 
 ### InvoiceLine
 
-| Feld              | Typ   |
-| ----------------- | ----- |
-| `no`              | Zahl  |
-| `name`            | Text  |
-| `sellerArticleId` | Text? |
-| `gtin`            | Text? |
-| `quantity`        | Zahl  |
-| `unitCode`        | Text  |
-| `unitPrice`       | Zahl  |
-| `priceBaseQty`    | Zahl  |
-| `lineNet`         | Zahl  |
-| `vat`             | Zahl  |
-| `mappingId`       | Text? |
+| Feld              | Typ                    |
+| ----------------- | ---------------------- |
+| `no`              | Zahl                   |
+| `name`            | Text                   |
+| `sellerArticleId` | Text?                  |
+| `gtin`            | Text?                  |
+| `quantity`        | Zahl                   |
+| `unitCode`        | Text                   |
+| `unitPrice`       | Zahl                   |
+| `priceBaseQty`    | Zahl                   |
+| `lineNet`         | Zahl                   |
+| `vat`             | Zahl                   |
+| `mappingId`       | Text?                  |
+| `printed`         | [Printed](#m-printed)? |
 
 ### EstimateGroup
 
@@ -633,6 +634,13 @@ Die folgenden Abschnitte werden aus dem Programmcode erzeugt und stimmen daher m
 | ----------- | ---- |
 | `productId` | Text |
 | `qty`       | Zahl |
+
+### Printed
+
+| Feld        | Typ  |
+| ----------- | ---- |
+| `unitPrice` | Zahl |
+| `lineTotal` | Zahl |
 
 ### RoutePart
 
