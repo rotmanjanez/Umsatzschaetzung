@@ -41,6 +41,15 @@ static class Sheets
         return page;
     }
 
+    // Marks as pale as show-through between the rows of a ruled page.
+    public static void Ghosts(SKBitmap page, int marks)
+    {
+        using var canvas = new SKCanvas(page);
+        using var faint = new SKPaint { Color = new SKColor(205, 205, 205) };
+        for (var i = 0; i < marks; i++)
+            canvas.DrawRect(page.Width / 10 + i % 10 * 40, page.Height / 10 + 12 + i / 10 * 24, 26, 7, faint);
+    }
+
     public static (int Left, int Right) Ink(SKBitmap page, int split = 310)
     {
         int left = 0, right = 0;

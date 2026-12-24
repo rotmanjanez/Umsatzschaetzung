@@ -183,7 +183,27 @@ Measured over the 65 scans and 6 clean PDFs (wrong cells, then clean invoices):
 
     second Otsu split (was)     70   30
     no cleaning                190   22      metzgerei show-through invents lines
-    half the ink level (now)   71   34      and every clean PDF reads whole again
+    half the ink level         71   34      and every clean PDF reads whole again
+
+Cleaning also cuts the soft edge off every letter, and on a small, blurred scan that
+costs the short words: units above all. So a page that shows nothing through is left as
+it is. `Deink` looks a second time from half the mark level, because show-through is often
+paler than the marks, and counts the strokes that miss half the ink level and are at least
+half as wide and as high as the middle stroke it keeps. Up to 50 of them are strays. On a
+grainy scan the middle stroke is itself a speck, so every speck counts and the page is
+cleaned. Measured over 106 scans, which is a different set from the one above (wrong
+cells, then clean invoices, then accepted without review):
+
+    no cleaning                206   53    82
+    every page cleaned          61   63   105
+    pages over 50 marks (now)   58   63   105
+
+The 50 comes from few pages, and from the same ones it is judged on. The blurred scans the
+check is for have up to 40 and have to stay under it. The first page that reads worse
+uncleaned has 98. In between lies a single page, with 63, that reads as well either way and
+so says nothing about where the limit belongs. It sits near the lower end because the
+mistakes are not equal: a page cleaned for nothing loses a few units, while show-through
+left on a page invents whole lines.
 
 The lean is the angle whose horizontal projection is most peaked: straight text piles
 into sharp bands and the profile spikes. The sweep runs coarse to fine over the bracket

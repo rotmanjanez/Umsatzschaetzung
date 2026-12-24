@@ -9,9 +9,15 @@ namespace Umsatzschaetzung.Service;
 // on its other side, while grey or coloured print on the front does reach it: measured on
 // the fixtures, a rendered PDF has no stroke under 0.55 of its ink level and double-sided
 // scans pile up under 0.5.
+// It also cuts the soft edges off every letter, which a small, blurred scan cannot spare: a
+// page that shows nothing through is left as it is.
 public static class Deink
 {
     const int Limit = RapidOcr.MaxImageDimension;
+
+    // More faint marks than this are show-through. The first fixture that reads worse uncleaned
+    // has 98.
+    const int Stray = 50;
 
     public static SKBitmap? Apply(SKBitmap page)
     {
@@ -25,6 +31,10 @@ public static class Deink
 
         var strokes = new Strokes(depth, w, h, marked, floor);
         if (!strokes.Any) return null;
+
+        // Show-through is often paler than the marks, so it is looked for from half their level.
+        var faint = new Strokes(depth, w, h, (byte)(marked / 2), Math.Max(floor, (byte)(marked + 1)));
+        if (faint.Lost(strokes.Height) <= Stray) return null;
 
         var clean = new SKBitmap(new SKImageInfo(w, h, SKColorType.Bgra8888, SKAlphaType.Premul));
         Parallel.For(0, h, y =>
@@ -47,8 +57,22 @@ public static class Deink
         readonly int[] first;
         readonly int[] from, to, parent;
         readonly bool[] reaches;
+        readonly List<(int W, int H, bool Reaches)> sizes = [];
 
         public bool Any { get; }
+
+        // The height of the middle stroke kept. On a scan full of specks that is a speck.
+        public int Height
+        {
+            get
+            {
+                int[] kept = [.. sizes.Where(s => s.Reaches).Select(s => s.H).Order()];
+                return kept[kept.Length / 2];
+            }
+        }
+
+        // The strokes not kept that are at least half the given height both ways.
+        public int Lost(int height) => sizes.Count(s => !s.Reaches && s.W * 2 >= height && s.H * 2 >= height);
 
         public Strokes(byte[] depth, int w, int h, byte marked, byte floor)
         {
@@ -85,6 +109,18 @@ public static class Deink
                 if (reaches[at]) reaches[Root(at)] = any = true;
             for (var at = 0; at < count; at++) reaches[at] = reaches[Root(at)];
             Any = any;
+
+            // A root is the first run of its stroke, so the rows below only widen and lengthen it.
+            var box = new (int X0, int X1, int Y0, int Y1)[count];
+            for (var y = 0; y < h; y++)
+                for (var at = first[y]; at < first[y + 1]; at++)
+                {
+                    var root = Root(at);
+                    ref var b = ref box[root];
+                    b = root == at ? (from[at], to[at], y, y) : (Math.Min(b.X0, from[at]), Math.Max(b.X1, to[at]), b.Y0, y);
+                }
+            for (var at = 0; at < count; at++)
+                if (parent[at] == at) sizes.Add((box[at].X1 - box[at].X0, box[at].Y1 - box[at].Y0 + 1, reaches[at]));
         }
 
         public IEnumerable<(int From, int To)> Kept(int y)

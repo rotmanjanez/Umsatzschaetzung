@@ -31,18 +31,27 @@ public class DeinkTests
     }
 
     [Fact]
-    public void ASingleSidedPageKeepsItsInk()
+    public void ASingleSidedPageIsLeftAsItIs()
     {
         using var flat = Sheets.Ruled();
-        using var cleaned = Deink.Apply(flat);
-        var before = Sheets.Dark(flat);
-        Assert.True((cleaned is null ? before : Sheets.Dark(cleaned)) >= before * 0.95);
+        Assert.Null(Deink.Apply(flat));
+    }
+
+    [Theory]
+    [InlineData(20, false)]
+    [InlineData(80, true)]
+    public void AFewFaintMarksAreNoShowThrough(int marks, bool cleans)
+    {
+        using var page = Sheets.Ruled();
+        Sheets.Ghosts(page, marks);
+        using var cleaned = Deink.Apply(page);
+        Assert.Equal(cleans, cleaned is not null);
     }
 
     [Fact]
     public void GreyPrintOnTheFrontIsNotTakenForShowThrough()
     {
-        using var page = Sheets.Ruled();
+        using var page = Sheets.Doubled();
         using (var canvas = new SKCanvas(page))
         using (var grey = new SKPaint { Color = new SKColor(120, 120, 120) })
             canvas.DrawRect(60, 20, 200, 30, grey);
@@ -60,7 +69,7 @@ public class DeinkTests
     }
 
     [Fact]
-    public void ANearWhitePageWithFaintSpecklesLosesNoFrontInk()
+    public void FaintSpecklesOnANearWhitePageAreNoShowThrough()
     {
         using var page = Sheets.Blank(level: 250);
         var random = new Random(7);
@@ -72,15 +81,14 @@ public class DeinkTests
         using (var canvas = new SKCanvas(page))
         using (var ink = new SKPaint { Color = SKColors.Black })
             canvas.DrawRect(100, 100, 200, 10, ink);
-        using var cleaned = Deink.Apply(page);
-        Assert.NotNull(cleaned);
-        Assert.InRange(cleaned.GetPixel(200, 105).Red, 0, 20);
+        Assert.Null(Deink.Apply(page));
     }
 
     [Fact]
     public void APageBeyondTheRecognisersLimitComesBackAtIt()
     {
         using var page = Sheets.Ruled(width: 5000, height: 1000);
+        Sheets.Ghosts(page, 80);
         using var cleaned = Deink.Apply(page)!;
         Assert.Equal((RapidOcr.MaxImageDimension, 800), (cleaned.Width, cleaned.Height));
     }
