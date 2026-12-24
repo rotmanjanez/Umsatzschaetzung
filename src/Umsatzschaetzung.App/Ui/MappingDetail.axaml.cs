@@ -169,7 +169,7 @@ public sealed class MappingDetailModel : Observable
     // A single piece measured in g or ml says how heavy the product is, not this article:
     // that belongs to the product, where every other line of it finds it.
     bool Learns => unit is Unit.G or Unit.Ml && pack is null
-        && Units.Lookup(line!.UnitCode) is { Container: false, Base: Unit.Piece };
+        && Units.Lookup(line!.UnitCode) is { Container: false, Base: Unit.Piece, Factor: 1 };
     bool Teaches => Learns && !Untouched && Typed is { } t && t != resolved?.Factor;
 
     string PricePer()

@@ -338,6 +338,14 @@ public class RuleStoreTests
         Assert.Equal(saved, rs.Version);
     }
 
+    [Theory]
+    [InlineData("Dose")]
+    [InlineData("XCX")]
+    [InlineData("Glas")]
+    [InlineData("Tray")]
+    public void BottledBeerInTheSeedAlsoComesInCansGlassAndTrays(string container) =>
+        Assert.False(RuleStore.Seed().Categories["cat.bier.flasche"].Contradicts(new HashSet<string> { Units.Lookup(container)!.Code }));
+
     [Fact]
     public void ASeedPieceWeightFillsOnlyAProductWithoutOne()
     {

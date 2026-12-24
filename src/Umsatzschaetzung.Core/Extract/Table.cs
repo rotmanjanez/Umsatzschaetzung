@@ -513,7 +513,7 @@ public sealed class Table
     // letters that are no unit are one cut short ("17F" for "17 Fl"): they leave the quantity,
     // which keeps its own box for the gap beside it, and come back for the rows to complete.
     // A longer word stays with the quantity.
-    static readonly Regex TrailingUnit = new(@"^\s*[-\d.,]+\s*(\p{L}\S*)\s*$");
+    static readonly Regex TrailingUnit = new(@"^\s*[-\d.,]+\s*([\p{L}#]\S*)\s*$");
 
     static OcrWord? Units(Dictionary<Field, OcrWord> cells)
     {

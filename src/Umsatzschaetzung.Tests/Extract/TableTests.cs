@@ -237,6 +237,8 @@ public class TableTests
     [Theory]
     [InlineData("15 Stk", "15", "Stk")]
     [InlineData("6Fl", "6", "Fl")]
+    [InlineData("6#", "6", "#")]
+    [InlineData("6 #", "6", "#")]
     [InlineData("4,5 kg", "4,5", "kg")]
     public void AQuantityAndUnitInOneCellAreSplit(string cell, string quantity, string unit)
     {

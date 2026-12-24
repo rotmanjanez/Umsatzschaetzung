@@ -69,10 +69,11 @@ public static class Units
     public static bool NoFoldCollisions => FoldedAlias.Count == Alias.Select(a => Fold(a.Key)).Distinct().Count();
 
     // After Resolve missed: "Fl" comes back as "F1", "EI" or "Bt)", and the quantity column
-    // bleeds in as "17F1". A single character is a stray, not a litre.
+    // bleeds in as "17F1". A single character is a stray, not a litre, except "#", which is
+    // both letters of "Fl" run together.
     public static string? Unconfuse(string text)
     {
-        var tail = text.AsSpan().TrimStart("0123456789.,;:-/ ").ToString();
+        var tail = text.Replace("#", "fl").AsSpan().TrimStart("0123456789.,;:-/ ").ToString();
         return tail.Length < 2 ? null : FoldedAlias.GetValueOrDefault(Fold(tail));
     }
 

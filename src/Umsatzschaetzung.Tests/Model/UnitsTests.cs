@@ -19,6 +19,11 @@ public class UnitsTests
     [InlineData("Fl", "XBO")]
     [InlineData("Fl.", "XBO")]
     [InlineData("fässer", "XKG")]
+    [InlineData("ks", "XCS")]
+    [InlineData("kn", "XCI")]
+    [InlineData("Bt", "XBG")]
+    [InlineData("GL", "XJR")]
+    [InlineData("hl", "HLT")]
     public void LookupFindsACodeOrAnAlias(string text, string code) => Assert.Equal(code, Units.Lookup(text)?.Code);
 
     [Theory]
@@ -26,6 +31,8 @@ public class UnitsTests
     [InlineData("Zi")]
     [InlineData("k g")]
     [InlineData(".")]
+    [InlineData("s")]
+    [InlineData("tr.")]
     public void LookupMissesWhatTheTableDoesNotKnow(string text) => Assert.Null(Units.Lookup(text));
 
     [Theory]
@@ -34,6 +41,9 @@ public class UnitsTests
     [InlineData("LTR", Unit.Ml, 1000, false)]
     [InlineData("CLT", Unit.Ml, 10, false)]
     [InlineData("MLT", Unit.Ml, 1, false)]
+    [InlineData("HLT", Unit.Ml, 100000, false)]
+    [InlineData("TNE", Unit.G, 1000000, false)]
+    [InlineData("DZN", Unit.Piece, 12, false)]
     [InlineData("H87", Unit.Piece, 1, false)]
     [InlineData("XBO", Unit.Piece, 1, true)]
     [InlineData("XKG", Unit.Piece, 1, true)]
@@ -61,6 +71,16 @@ public class UnitsTests
         }
     }
 
+    // PCE is on neither list, but SAP sends it for a piece.
+    [Fact]
+    public void EveryCodeIsOneTheUneceListsKnow()
+    {
+        var known = File.ReadLines(Path.Combine(TestData.Repo, "src", "Umsatzschaetzung.Tests", "data", "unece.tsv"))
+            .Where(l => !l.StartsWith('#')).Select(l => l.Split('\t')[0]).Append("PCE").ToHashSet();
+        using var json = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(TestData.Repo, "data", "units.json")));
+        Assert.All(json.RootElement.GetProperty("units").EnumerateArray(), u => Assert.Contains(u.GetProperty("code").GetString()!, known));
+    }
+
     [Theory]
     [InlineData("kg", "KGM")]
     [InlineData("Fl", "XBO")]
@@ -77,6 +97,9 @@ public class UnitsTests
     [InlineData("F1", "XBO")]
     [InlineData("EI", "XBO")]
     [InlineData("17F1", "XBO")]
+    [InlineData("#", "XBO")]
+    [InlineData("17#", "XBO")]
+    [InlineData("#aschen", "XBO")]
     [InlineData("Bt)", "XBG")]
     [InlineData("K1ste", "XCS")]
     [InlineData("Kart0n", "XCT")]

@@ -159,7 +159,13 @@ public class ParseTests
     [InlineData("F1", "XBO")]
     [InlineData("EI", "XBO")]
     [InlineData("17F1", "XBO")]
+    [InlineData("#", "XBO")]
     [InlineData("12 Stk", "H87")]
+    [InlineData("Kanister,", "XCI")]
+    [InlineData("Pkg.:", "XPK")]
+    [InlineData("XBO,", "XBO")]
+    [InlineData("KGM,", "KGM")]
+    [InlineData("C62.", "C62")]
     public void AUnitResolvesThroughAliasesAndConfusions(string text, string code) =>
         Assert.Equal(code, Parse.UnitCode(text));
 

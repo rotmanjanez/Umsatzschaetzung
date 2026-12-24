@@ -7,7 +7,7 @@
 "cat.backzutaten.und.eier": {"name":"Backzutaten und Eier","gewerbe":["551","561","563","10710.0","47240.0"],"sparte":"speisen"},
 "cat.bau.und.installationsmaterial": {"name":"Bau- und Installationsmaterial","gewerbe":["16","23700.0","25620.0","41","43","47523.0","47530.0"],"sparte":"handelsware"},
 "cat.bestattung": {"name":"Bestattung","gewerbe":["96031.0"],"sparte":"handelsware"},
-"cat.bier.flasche": {"name":"Bier Flasche","gewerbe":["551","561","563","4711","47250.0","92001.0"],"gebinde":["XBO","XCS","XCR","XCA"],"sparte":"getraenke"},
+"cat.bier.flasche": {"name":"Bier Flasche","gewerbe":["551","561","563","4711","47250.0","92001.0"],"gebinde":["XBO","XCS","XCR","XCA","XCX","XJR","XPU"],"sparte":"getraenke"},
 "cat.bier.vom.fass": {"name":"Bier vom Fass","gewerbe":["551","561","563","47250.0"],"gebinde":["XKG","XBA"],"sparte":"getraenke"},
 "cat.convenience.und.tiefkuehlprodukte": {"name":"Convenience und Tiefkühlprodukte","gewerbe":["551","561","563","4711","472"],"sparte":"speisen"},
 "cat.drehspiess.und.gyros": {"name":"Drehspieß und Gyros","gewerbe":["561","563"],"sparte":"speisen"},
