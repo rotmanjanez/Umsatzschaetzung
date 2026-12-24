@@ -1864,7 +1864,7 @@ Eine Rechnung nennt die Ware so, wie der Lieferant sie nennt: „Frankenbräu Pi
 
 ## Die Liste
 
-Auf **2. Zuordnung** wechseln. Links stehen alle Artikel der Prüfung, jeder einmal, auch wenn er auf 25 Rechnungen vorkommt. Darüber steht die Bilanz: `6 offen, 112 automatisch, 0 manuell`.
+Auf **2. Zuordnung** wechseln. Links stehen alle Artikel der Prüfung, jeder einmal, auch wenn er auf 25 Rechnungen vorkommt. Darüber steht die Bilanz: `6 offen, 111 automatisch, 0 manuell`.
 
 Die erste Spalte ist der Status. So wie die Liste zu Beginn sortiert ist, stehen die offenen oben:
 
@@ -1915,7 +1915,7 @@ Am Ende steht über der Liste `2 offen`.
 
 **Geschafft, wenn …**
 
-- über der Liste `2 offen, 112 automatisch, 4 manuell` steht
+- über der Liste `2 offen, 111 automatisch, 4 manuell` steht
 - nur noch Petersilie und Putenbrustfilet **Offen** sind
 
 **Zum Nachlesen**
@@ -2196,7 +2196,7 @@ In der Liste der Prüfungen steht neben der **Bp 2025** eine zweite Prüfung des
 
 ## Was die Zuordnung schon weiß
 
-Auf **2. Zuordnung** der Sonderprüfung steht über der Liste `1 offen, 71 automatisch, 3 manuell`. Bei der ersten Prüfung waren es vor der ersten Entscheidung `6 offen, 112 automatisch, 0 manuell`. Diesmal sind drei Positionen **Manuell**, obwohl in dieser Prüfung noch niemand etwas zugeordnet hat.
+Auf **2. Zuordnung** der Sonderprüfung steht über der Liste `1 offen, 71 automatisch, 3 manuell`. Bei der ersten Prüfung waren es vor der ersten Entscheidung `6 offen, 111 automatisch, 0 manuell`. Diesmal sind drei Positionen **Manuell**, obwohl in dieser Prüfung noch niemand etwas zugeordnet hat.
 
 ## Was offen blieb, kommt wieder
 

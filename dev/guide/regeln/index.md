@@ -10,7 +10,7 @@ In der Liste der Prüfungen steht neben der **Bp 2025** eine zweite Prüfung des
 
 ## Was die Zuordnung schon weiß
 
-Auf **2. Zuordnung** der Sonderprüfung steht über der Liste `1 offen, 71 automatisch, 3 manuell`. Bei der ersten Prüfung waren es vor der ersten Entscheidung `6 offen, 112 automatisch, 0 manuell`. Diesmal sind drei Positionen **Manuell**, obwohl in dieser Prüfung noch niemand etwas zugeordnet hat.
+Auf **2. Zuordnung** der Sonderprüfung steht über der Liste `1 offen, 71 automatisch, 3 manuell`. Bei der ersten Prüfung waren es vor der ersten Entscheidung `6 offen, 111 automatisch, 0 manuell`. Diesmal sind drei Positionen **Manuell**, obwohl in dieser Prüfung noch niemand etwas zugeordnet hat.
 
 ## Was offen blieb, kommt wieder
 

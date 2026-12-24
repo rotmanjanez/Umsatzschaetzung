@@ -6,7 +6,7 @@ Eine Rechnung nennt die Ware so, wie der Lieferant sie nennt: „Frankenbräu Pi
 
 ## Die Liste
 
-Auf **2. Zuordnung** wechseln. Links stehen alle Artikel der Prüfung, jeder einmal, auch wenn er auf 25 Rechnungen vorkommt. Darüber steht die Bilanz: `6 offen, 112 automatisch, 0 manuell`.
+Auf **2. Zuordnung** wechseln. Links stehen alle Artikel der Prüfung, jeder einmal, auch wenn er auf 25 Rechnungen vorkommt. Darüber steht die Bilanz: `6 offen, 111 automatisch, 0 manuell`.
 
 Die erste Spalte ist der Status. So wie die Liste zu Beginn sortiert ist, stehen die offenen oben:
 
@@ -57,7 +57,7 @@ Am Ende steht über der Liste `2 offen`.
 
 **Geschafft, wenn …**
 
-- über der Liste `2 offen, 112 automatisch, 4 manuell` steht
+- über der Liste `2 offen, 111 automatisch, 4 manuell` steht
 - nur noch Petersilie und Putenbrustfilet **Offen** sind
 
 **Zum Nachlesen**
