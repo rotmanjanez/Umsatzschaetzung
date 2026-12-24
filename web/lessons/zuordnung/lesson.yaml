@@ -22,7 +22,7 @@ guide:
     es nicht wusste.
   end: |-
     !!! geschafft "Geschafft, wenn …"
-        - über der Liste `2 offen, 112 automatisch, 4 manuell` steht
+        - über der Liste `2 offen, 111 automatisch, 4 manuell` steht
         - nur noch Petersilie und Putenbrustfilet **Offen** sind
 
     !!! nachlesen "Zum Nachlesen"
@@ -72,10 +72,10 @@ chapters:
         text: |-
           Auf **2. Zuordnung** wechseln. Links stehen alle Artikel der Prüfung, jeder
           einmal, auch wenn er auf 25 Rechnungen vorkommt. Darüber steht die Bilanz:
-          `6 offen, 112 automatisch, 0 manuell`.
+          `6 offen, 111 automatisch, 0 manuell`.
       - say: >-
           Links oben steht gleich, wie es ausschaut: Sechs Positionen sind noch
-          offen, und hundertzwölf hat das Programm schon selbst erledigt. Gar
+          offen, und hundertelf hat das Programm schon selbst erledigt. Gar
           nicht schlecht.
         show: { starts: "6 offen" }
       - say: >-
