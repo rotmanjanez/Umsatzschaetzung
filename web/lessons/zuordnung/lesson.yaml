@@ -22,8 +22,8 @@ guide:
     es nicht wusste.
   end: |-
     !!! geschafft "Geschafft, wenn …"
-        - über der Liste `3 offen, 115 automatisch, 4 manuell` steht
-        - nur noch Petersilie, Leberkäse und Putenbrustfilet **Offen** sind
+        - über der Liste `2 offen, 112 automatisch, 4 manuell` steht
+        - nur noch Petersilie und Putenbrustfilet **Offen** sind
 
     !!! nachlesen "Zum Nachlesen"
         Woher die Vorschläge kommen, was die Sicherheit bedeutet und wie mit
@@ -72,12 +72,12 @@ chapters:
         text: |-
           Auf **2. Zuordnung** wechseln. Links stehen alle Artikel der Prüfung, jeder
           einmal, auch wenn er auf 25 Rechnungen vorkommt. Darüber steht die Bilanz:
-          `7 offen, 115 automatisch, 0 manuell`.
+          `6 offen, 112 automatisch, 0 manuell`.
       - say: >-
-          Links oben steht gleich, wie es ausschaut: Sieben Positionen sind noch
-          offen, und hundertfünfzehn hat das Programm schon selbst erledigt. Gar
+          Links oben steht gleich, wie es ausschaut: Sechs Positionen sind noch
+          offen, und hundertzwölf hat das Programm schon selbst erledigt. Gar
           nicht schlecht.
-        show: { starts: "7 offen" }
+        show: { starts: "6 offen" }
       - say: >-
           So wie die Liste sortiert ist, stehen die offenen ganz oben. Um genau die
           kümmern wir uns jetzt.
@@ -95,7 +95,7 @@ chapters:
           name: zuordnung-liste
           at: { name: Groups, up: MappingView }
           trim: { bottom: 371 }
-          alt: Der Reiter „2. Zuordnung“ nach dem Import, sieben Positionen offen
+          alt: Der Reiter „2. Zuordnung“ nach dem Import, sechs Positionen offen
 
   - title: Ein Vorschlag, der nicht passt
     beats:
@@ -107,7 +107,7 @@ chapters:
         allow: [{ starts: "2022 Domina", up: DataGridRow }]
         rounds: 20
         task: Auf „2022 Domina trocken 0,75 l“ klicken.
-        hint: Es ist die siebte Zeile, die letzte mit dem Status „Offen“.
+        hint: Es ist die sechste Zeile, die letzte mit dem Status „Offen“.
         text: |-
           Die Zeile **2022 Domina trocken 0,75 l** anklicken. Rechts erscheint alles,
           was zu diesem Artikel bekannt ist:
@@ -275,13 +275,12 @@ chapters:
   - title: Was offen bleiben darf
     beats:
       - text: |-
-          Bleiben **Petersilie glatt, Bund**, **Leberkäse am Stück, ungebacken** und
-          **Putenbrustfilet frisch**. Beim Leberkäse hat der Scan die Einheit als „K8“
-          gelesen, beim Putenbrustfilet auf einer Rechnung „kg“ als „Keg“, also Fass;
-          ohne verlässliche Einheit gibt es keinen verlässlichen Faktor. Die übrigen
-          Rechnungen beider Artikel sind richtig gelesen und zugeordnet. Bei der Petersilie lässt sich
-          aus „Bund“ nicht lesen, wie viel drin ist, und der Einkauf fällt kaum ins
-          Gewicht.
+          Bleiben **Petersilie glatt, Bund** und **Putenbrustfilet frisch**. Beim
+          Putenbrustfilet hat der Scan auf einer Rechnung „kg“ als „Keg“ gelesen, also
+          Fass; ohne verlässliche Einheit gibt es keinen verlässlichen Faktor. Die
+          übrigen Rechnungen des Artikels sind richtig gelesen und zugeordnet. Bei der
+          Petersilie lässt sich aus „Bund“ nicht lesen, wie viel drin ist, und der
+          Einkauf fällt kaum ins Gewicht.
 
           Nicht jede Position muss zugeordnet sein: Was offen bleibt, zählt nicht zum
           Wareneinsatz, und die Kalkulation führt es unter **Nicht in der
@@ -289,14 +288,14 @@ chapters:
           erst geschätzt werden müsste und der Einkauf kaum ins Gewicht fällt, ist
           offen lassen die ehrlichere Antwort.
 
-          Am Ende steht über der Liste `3 offen`.
+          Am Ende steht über der Liste `2 offen`.
         act: [{ do: top, at: { name: Groups } }, { do: deselect, at: { name: Groups } }]
         shot:
           name: zuordnung-fertig
-          at: { starts: "3 offen", up: DockPanel }
+          at: { starts: "2 offen", up: DockPanel }
           width: 610
           below: true
-          alt: Nur Petersilie, Leberkäse und Putenbrustfilet sind noch offen
+          alt: Nur Petersilie und Putenbrustfilet sind noch offen
 
   - title: Zusammenfassung
     beats:

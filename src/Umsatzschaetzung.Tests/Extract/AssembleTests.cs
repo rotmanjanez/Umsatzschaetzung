@@ -93,6 +93,13 @@ public class AssembleTests
         Assert.Null(Read(Receipt()).Invoice.Lines[0].SellerArticleId);
     }
 
+    [Theory]
+    [InlineData(".305030", "305030")]
+    [InlineData("30124.", "30124")]
+    [InlineData("104.2310", "104.2310")]
+    [InlineData(".", null)]
+    public void ASpeckBesideTheArticleIdIsNoPartOfIt(string text, string? id) => Assert.Equal(id, Parse.ArticleId(text));
+
     [Fact]
     public void AGroupedQuantityIsTakenBackByTheLineNet()
     {

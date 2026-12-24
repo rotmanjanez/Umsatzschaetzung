@@ -103,12 +103,14 @@ public class UnitsTests
     [InlineData("Bt)", "XBG")]
     [InlineData("K1ste", "XCS")]
     [InlineData("Kart0n", "XCT")]
+    [InlineData("5tk", "H87")]
     public void UnconfuseRepairsOcrLookalikes(string text, string code) => Assert.Equal(code, Units.Unconfuse(text));
 
     [Theory]
     [InlineData("1")]
     [InlineData("0")]
     [InlineData("17l")]
+    [InlineData("6l")]
     [InlineData("")]
     [InlineData("Zi")]
     public void UnconfuseLeavesAStrayCharacterAlone(string text) => Assert.Null(Units.Unconfuse(text));

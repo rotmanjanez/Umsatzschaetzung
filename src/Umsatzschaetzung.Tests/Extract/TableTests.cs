@@ -135,6 +135,30 @@ public class TableTests
         Assert.Equal(["Tomaten", "Gurken"], items.Select(i => i[Field.Name].Text));
     }
 
+    [Theory]
+    [InlineData("90002 FIug", 0.68f, "90002")]
+    [InlineData("90002 B", 0.99f, "90002 B")]
+    [InlineData("VS", 0.5f, "VS")]
+    public void AnUnsureWordOfLettersBesideTheArticleIdIsASmudge(string text, float confidence, string id)
+    {
+        var sheet = new Sheet()
+            .Cells(Role.ColumnHeader, (50, "Art.-Nr."), (300, "Bezeichnung"), (900, "Betrag"))
+            .Cells(Role.LineItem, (50, text), (300, "Tomaten"), (900, "7,00"));
+        sheet.Words.Single(w => w.Word.Text == text.Split(' ')[^1]).Word.Confidence = confidence;
+        Assert.Equal(id, Items(sheet)[0][Field.ArticleId].Text);
+    }
+
+    [Fact]
+    public void ASmudgeInACellOfItsOwnIsNoPartOfTheArticleId()
+    {
+        var sheet = new Sheet()
+            .Cells(Role.ColumnHeader, (50, "Artikelnummer"), (300, "Bezeichnung"), (900, "Betrag"))
+            .Cells(Role.LineItem, (50, "90002"), (130, "FIug"), (300, "Tomaten"), (900, "7,00"));
+        Assert.Equal("90002 FIug", Items(sheet)[0][Field.ArticleId].Text);
+        sheet.Words.Single(w => w.Word.Text == "FIug").Word.Confidence = 0.68f;
+        Assert.Equal("90002", Items(sheet)[0][Field.ArticleId].Text);
+    }
+
     [Fact]
     public void ACodeColumnLeftOfTheNameIsTheArticleId()
     {

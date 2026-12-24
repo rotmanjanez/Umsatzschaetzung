@@ -180,8 +180,10 @@ public static class Parse
         return string.Join(' ', parts);
     }
 
-    // A speck beside a unit reads as a mark of its own: "Kanister,".
-    static readonly char[] Edges = ['.', ',', ';', ':'];
+    // A speck beside a unit or an article number reads as a mark of its own: "Kanister,".
+    static readonly char[] Edges = ['.', ',', ';', ':', ' '];
+
+    public static string? ArticleId(string text) => text.Trim(Edges) is { Length: > 0 } id ? id : null;
 
     public static string UnitCode(string text)
     {

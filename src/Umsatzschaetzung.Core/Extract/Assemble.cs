@@ -55,7 +55,7 @@ public static class Assemble
                 {
                     No = inv.Lines.Count + 1,
                     Name = PackSize.Recover(Parse.PackUnit(Text(cells, Field.Name)), unit),
-                    SellerArticleId = cells.TryGetValue(Field.ArticleId, out var article) ? article.Text : null,
+                    SellerArticleId = Parse.ArticleId(Text(cells, Field.ArticleId)),
                     Quantity = Parse.Number(quantity, Parse.ScaleMilli),
                     UnitCode = unit,
                     UnitPrice = Parse.Number(Parse.Digits(Text(cells, Field.UnitPrice)), Parse.ScaleMicro),

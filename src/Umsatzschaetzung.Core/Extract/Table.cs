@@ -427,6 +427,18 @@ public sealed class Table
         return string.Join(" ", words);
     }
 
+    // A smudge beside a number reads as an unsure word of letters ("90002 FIug"): it is no part of
+    // the article number, which would stand for another article with it.
+    const float Unsure = 0.7f;
+
+    static bool Smudge(OcrWord w) => w.Confidence is > 0 and < Unsure && !w.Text.Any(char.IsAsciiDigit);
+
+    static string ArticleText(Cell cell, List<Cell> row)
+    {
+        var numbered = row.Any(c => c.Column == cell.Column && c.Text.Any(char.IsAsciiDigit));
+        return string.Join(" ", cell.Words.Select(w => w.Word).Where(w => !numbered || !Smudge(w)).Select(w => w.Text));
+    }
+
     // One item per line-item row; a wrap row extends the name and fills a cell the item lacks.
     void Build(List<(Role Role, List<Cell> Cells)> rows)
     {
@@ -459,7 +471,7 @@ public sealed class Table
             foreach (var cell in cells)
             {
                 if (cell.Column?.Meaning is not { } field) continue;
-                var text = field == Field.Name ? NameText(cell) : cell.Text;
+                var text = field switch { Field.Name => NameText(cell), Field.ArticleId => ArticleText(cell, cells), _ => cell.Text };
                 if (text == "") continue;
                 // The article id set in the name column without a cell of its own.
                 if (field == Field.Name && !current.ContainsKey(Field.Name) && !current.ContainsKey(Field.ArticleId)

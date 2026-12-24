@@ -194,9 +194,9 @@ grainy scan the middle stroke is itself a speck, so every speck counts and the p
 cleaned. Measured over 106 scans, which is a different set from the one above (wrong
 cells, then clean invoices, then accepted without review):
 
-    no cleaning                206   53    82
+    no cleaning                205   54    82
     every page cleaned          61   63   105
-    pages over 50 marks (now)   58   63   105
+    pages over 50 marks (now)   57   64   105
 
 The 50 comes from few pages, and from the same ones it is judged on. The blurred scans the
 check is for have up to 40 and have to stay under it. The first page that reads worse

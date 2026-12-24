@@ -70,11 +70,12 @@ public static class Units
 
     // After Resolve missed: "Fl" comes back as "F1", "EI" or "Bt)", and the quantity column
     // bleeds in as "17F1". A single character is a stray, not a litre, except "#", which is
-    // both letters of "Fl" run together.
+    // both letters of "Fl" run together. A digit can also be the unit's own letter: "5tk" is "Stk".
     public static string? Unconfuse(string text)
     {
-        var tail = text.Replace("#", "fl").AsSpan().TrimStart("0123456789.,;:-/ ").ToString();
-        return tail.Length < 2 ? null : FoldedAlias.GetValueOrDefault(Fold(tail));
+        text = text.Replace("#", "fl");
+        var tail = text.AsSpan().TrimStart("0123456789.,;:-/ ").ToString();
+        return tail.Length < 2 ? null : FoldedAlias.GetValueOrDefault(Fold(tail)) ?? FoldedAlias.GetValueOrDefault(Fold(text));
     }
 
     public static UnitInfo? Lookup(string code)
