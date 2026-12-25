@@ -55,6 +55,18 @@ internal static class OcrUtils
     /// </summary>
     public static readonly SKSamplingOptions NetworkSampling = new SKSamplingOptions(SKCubicResampler.Mitchell);
 
+    /// <summary>The crop blurred by <paramref name="share"/> of its height, its edges continued outwards.</summary>
+    public static SKBitmap Soften(SKBitmap crop, float share)
+    {
+        var sigma = crop.Height * share;
+        var soft = new SKBitmap(crop.Info);
+        using var canvas = new SKCanvas(soft);
+        using var blur = SKImageFilter.CreateBlur(sigma, sigma, SKShaderTileMode.Clamp);
+        using var paint = new SKPaint { ImageFilter = blur, BlendMode = SKBlendMode.Src };
+        canvas.DrawBitmap(crop, 0, 0, paint);
+        return soft;
+    }
+
     /// <summary>
     /// Sampling used for the rotate-crop perspective warp. Python uses
     /// cv2.INTER_CUBIC; Mitchell is what the bundled ONNX models were tuned with.

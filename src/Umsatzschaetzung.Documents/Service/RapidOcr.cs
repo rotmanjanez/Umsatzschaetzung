@@ -35,7 +35,10 @@ public sealed class RapidOcr(IWeights weights, int threads = 0) : IOcr, IDisposa
     // It is cut back into lines before it is read. The vote is left to the longest lines, which
     // the classifier gets right; the short ones only cost it time. A line is read with a tenth
     // of its height to spare above and below: the detector's box moves by a few pixels with the
-    // pixels it is shown, and a comma whose tail it cuts reads as a point.
+    // pixels it is shown, and a comma whose tail it cuts reads as a point. The shortest words
+    // of a page, the "1" and the "kt" of the quantity, are the ones a grainy scan costs: a "1"
+    // is hardly a line to the detector and two letters leave the reader no word to go by. A box
+    // it doubts is kept if it reads clearly, and a crop read badly is softened and read again.
     static readonly RapidOcrOptions Options = RapidOcrOptions.PPOCRv6 with
     {
         CropPadding = 0.1f,
@@ -46,6 +49,10 @@ public sealed class RapidOcr(IWeights weights, int threads = 0) : IOcr, IDisposa
         RotateTallCrops = false,
         SplitStackedCrops = true,
         ClsMaxCrops = 32,
+        SoftenUnsure = 0.02f,
+        UnsureScore = 0.7f,
+        FaintBoxScore = 0.3f,
+        FaintTextScore = 0.9f,
     };
 
     public string Detector => weights.Accelerated ? "WebGPU" : "CPU";

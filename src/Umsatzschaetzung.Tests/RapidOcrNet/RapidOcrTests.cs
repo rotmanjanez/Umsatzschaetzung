@@ -111,6 +111,30 @@ public class RapidOcrTests(OcrModels models)
     }
 
     [Fact]
+    public async Task ABoxTheDetectorDoubtsIsKeptOnlyIfItReadsClearly()
+    {
+        var doubtful = OcrModels.App with { BoxScoreThresh = 1f, FaintBoxScore = 0.3f, FaintTextScore = 0.8f };
+
+        Assert.Equal(3, (await models.Read(false, doubtful)).TextBlocks.Length);
+        Assert.Empty((await models.Read(false, doubtful with { FaintTextScore = 1.1f })).TextBlocks);
+        Assert.Empty((await models.Read(false, doubtful with { FaintBoxScore = 0f })).TextBlocks);
+    }
+
+    [Fact]
+    public async Task ASecondReadingOnlyStandsInForAWorseOne()
+    {
+        var once = (await models.Read(false, OcrModels.App)).TextBlocks;
+        var again = (await models.Read(false, OcrModels.App with { SoftenUnsure = 0.02f, UnsureScore = 1.1f })).TextBlocks;
+
+        Assert.Equal(3, again.Length);
+        for (var i = 0; i < 3; i++)
+        {
+            AssertReads(OcrModels.Lines[i], again[i].Text);
+            Assert.True(again[i].CharScores!.Average() >= once[i].CharScores!.Average());
+        }
+    }
+
+    [Fact]
     public async Task AWhitePageHasNothingToRead()
     {
         using var blank = Images.Blank(400, 300);

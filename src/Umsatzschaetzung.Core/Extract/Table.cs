@@ -64,12 +64,18 @@ public sealed class Table
     static List<List<TaggedWord>> ByRow(List<TaggedWord> page) =>
         [.. page.GroupBy(w => w.Row).OrderBy(g => g.Key).Select(g => g.OrderBy(w => w.Word.Box.X).ToList())];
 
+    // A word this many line heights off the one before it stands in another column, whatever the
+    // model says: with the quantity unread, the unit alone was taken for the end of the name.
+    const int Apart = 4;
+
+    static bool Far(Box a, Box b) => b.X - (a.X + a.W) > Apart * Math.Max(a.H, b.H);
+
     static List<Cell> Cells(List<TaggedWord> row)
     {
         var cells = new List<Cell>();
         foreach (var w in row)
         {
-            if (cells.Count == 0 || w.CellStart)
+            if (cells.Count == 0 || w.CellStart || Far(cells[^1].Words[^1].Word.Box, w.Word.Box))
                 cells.Add(new Cell { Words = [], Box = w.Word.Box, Role = row[0].Role });
             cells[^1].Words.Add(w);
             cells[^1].Box = Rows.Union(cells[^1].Box, w.Word.Box);
@@ -524,13 +530,19 @@ public sealed class Table
     // its share of the box, so the unit column is where the units are printed. One or two
     // letters that are no unit are one cut short ("17F" for "17 Fl"): they leave the quantity,
     // which keeps its own box for the gap beside it, and come back for the rows to complete.
-    // A longer word stays with the quantity.
+    // A longer word stays with the quantity. A unit whose number was not read is still the unit.
     static readonly Regex TrailingUnit = new(@"^\s*[-\d.,]+\s*([\p{L}#]\S*)\s*$");
 
     static OcrWord? Units(Dictionary<Field, OcrWord> cells)
     {
         var (have, lack) = cells.ContainsKey(Field.Unit) ? (Field.Unit, Field.Quantity) : (Field.Quantity, Field.Unit);
         if (cells.ContainsKey(lack) || !cells.TryGetValue(have, out var both)) return null;
+        if (have == Field.Quantity && !both.Text.Any(char.IsAsciiDigit) && Model.Units.Lookup(Parse.UnitCode(both.Text)) is not null)
+        {
+            cells.Remove(Field.Quantity);
+            cells[Field.Unit] = both;
+            return null;
+        }
         var m = TrailingUnit.Match(both.Text);
         if (!m.Success) return null;
         var unit = m.Groups[1];

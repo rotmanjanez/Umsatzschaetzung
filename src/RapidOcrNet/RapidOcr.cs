@@ -53,7 +53,8 @@ public sealed class RapidOcr : IDisposable
     public async Task<OcrResult> Detect(SKBitmap originSrc, RapidOcrOptions options, Predicate<TextBlock[]>? read = null)
     {
         using var input = PrepareDetectorInput(originSrc, options);
-        var textBoxes = await _textDetector.GetTextBoxes(input.Bitmap, input.Scale, options.BoxScoreThresh, options.BoxThresh, options.UnClipRatio) ?? [];
+        var lowest = options.FaintBoxScore > 0 ? Math.Min(options.FaintBoxScore, options.BoxScoreThresh) : options.BoxScoreThresh;
+        var textBoxes = await _textDetector.GetTextBoxes(input.Bitmap, input.Scale, lowest, options.BoxThresh, options.UnClipRatio) ?? [];
         if (options.SplitStackedCrops) textBoxes = OcrUtils.SplitStackedBoxes(input.Bitmap, textBoxes);
         return await ReadBoxes(input, textBoxes, options, read);
     }
@@ -302,6 +303,7 @@ public sealed class RapidOcr : IDisposable
 
         // step: crnnNet getTextLines
         TextLine[] textLines = await _textRecognizer.GetTextLines(partImages);
+        if (options.SoftenUnsure > 0) await ReadSoftened(partImages, textLines, options);
 
         foreach (var bmp in partImages)
         {
@@ -357,6 +359,13 @@ public sealed class RapidOcr : IDisposable
         var filteredBlocks = new List<TextBlock>(textBlocks.Length);
         foreach (var block in textBlocks)
         {
+            // The detector was unsure of the box; only a reading that is sure makes it one.
+            if (block.BoxScore < options.BoxScoreThresh
+                && !(block.CharScores is { Length: > 0 } sure && sure.Average() >= options.FaintTextScore))
+            {
+                continue;
+            }
+
             // A crop left upside down for the caller to turn reads as garbage or as nothing, but
             // its verdict is what the caller turns the page by, so it is kept whatever it reads.
             if (!clsRotate && block.AngleIndex == 1)
@@ -412,6 +421,32 @@ public sealed class RapidOcr : IDisposable
             StrRes = strRes.ToString()
         };
     }
+
+    // Grain and the edges a copier hardened cost a short crop most: on two letters one misread
+    // stroke is half the score. How much blur undoes that differs from crop to crop, so a crop
+    // read unsurely is read at two strengths and keeps the surest of its readings.
+    private async Task ReadSoftened(SKBitmap[] crops, TextLine[] lines, RapidOcrOptions options)
+    {
+        int[] unsure = [.. Enumerable.Range(0, lines.Length).Where(i => MeanScore(lines[i]) < options.UnsureScore)];
+        if (unsure.Length == 0) return;
+        var softened = new List<SKBitmap>(unsure.Length * 2);
+        try
+        {
+            foreach (var i in unsure)
+                foreach (var share in new[] { options.SoftenUnsure, options.SoftenUnsure * 2 })
+                    softened.Add(OcrUtils.Soften(crops[i], share));
+            var again = await _textRecognizer.GetTextLines([.. softened]);
+            for (int k = 0; k < again.Length; k++)
+                if (MeanScore(again[k]) is var score && score >= options.TextScore && score > MeanScore(lines[unsure[k / 2]]))
+                    lines[unsure[k / 2]] = again[k];
+        }
+        finally
+        {
+            foreach (var crop in softened) crop.Dispose();
+        }
+    }
+
+    private static float MeanScore(TextLine line) => line.CharScores is { Length: > 0 } scores ? scores.Average() : 0;
 
     private static TextBlock[] Unread(IReadOnlyList<TextBox> textBoxes, Angle[] angles)
     {

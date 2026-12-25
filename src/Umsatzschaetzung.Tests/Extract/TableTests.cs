@@ -280,6 +280,28 @@ public class TableTests
         Assert.Equal(158, unit.X + unit.W);
     }
 
+    // "4 stk" with the 4 lost: the box of the unit is not where the quantity is printed.
+    [Fact]
+    public void AUnitWhoseNumberWasNotReadIsNotTheQuantity()
+    {
+        var item = Items(Headed().Cells(Role.LineItem, (130, "stk"), (300, "Quark"), (700, "0,75"), (900, "3,00")))[0];
+        Row(item, null, "stk", "Quark", "0,75", "3,00");
+        Assert.Equal(130, item[Field.Unit].Box.X);
+    }
+
+    [Fact]
+    public void AWordFarFromTheNameIsACellOfItsOwnWithoutTheModelSayingSo()
+    {
+        var sheet = new Sheet()
+            .Cells(Role.ColumnHeader, (50, "Pos"), (100, "Text"), (600, "Menge"), (700, "Einzelpreis"), (900, "Gesamt"))
+            .Cells(Role.LineItem, (50, "1"), (100, "Tomaten"), (600, "1"), (630, "kt"), (700, "9,00"), (900, "9,00"))
+            .Cells(Role.LineItem, (50, "2"), (100, "Quark"), (630, "stk"), (700, "0,75"), (900, "3,00"));
+        var unit = sheet.Words.FindIndex(w => w.Word.Text == "stk");
+        sheet.Words[unit] = sheet.Words[unit] with { CellStart = false };
+
+        Row(Items(sheet)[1], null, "stk", "Quark", "0,75", "3,00");
+    }
+
     // "17 Fl" with the l lost: the F is no unit, but it is not the quantity either.
     [Theory]
     [InlineData("17F")]

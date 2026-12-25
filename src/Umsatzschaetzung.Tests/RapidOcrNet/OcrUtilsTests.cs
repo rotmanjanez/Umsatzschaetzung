@@ -378,4 +378,18 @@ public class OcrUtilsTests
         Assert.InRange(Math.Abs(expected.Green - actual.Green), 0, 40);
         Assert.InRange(Math.Abs(expected.Blue - actual.Blue), 0, 40);
     }
+
+    [Fact]
+    public void SofteningBlursAnEdgeAndLeavesTheBorderAlone()
+    {
+        using var crop = Images.Blank(60, 40);
+        Images.Fill(crop, 0, 0, 30, 40, SKColors.Black);
+
+        using var soft = OcrUtils.Soften(crop, 0.05f);
+
+        Assert.Equal((60, 40), (soft.Width, soft.Height));
+        Assert.InRange(soft.GetPixel(30, 20).Red, 60, 220);
+        Assert.Equal(SKColors.Black, soft.GetPixel(0, 0));
+        Assert.Equal(SKColors.White, soft.GetPixel(59, 39));
+    }
 }

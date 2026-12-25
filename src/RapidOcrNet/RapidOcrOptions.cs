@@ -175,6 +175,25 @@ public sealed record RapidOcrOptions
     public float CropPadding { get; init; }
 
     public float BoxScoreThresh { get; init; }
+
+    /// <summary>
+    /// Boxes scored between this and <see cref="BoxScoreThresh"/> are read too, and kept if they
+    /// read at <see cref="FaintTextScore"/> or better. 0 leaves them out.
+    /// </summary>
+    public float FaintBoxScore { get; init; }
+
+    /// <summary>What a faint box has to read at to be kept.</summary>
+    public float FaintTextScore { get; init; }
+
+    /// <summary>
+    /// A crop that reads below <see cref="UnsureScore"/> is read again, softened by a blur of this
+    /// share of its height and of twice that, and keeps the surest reading. 0 reads every crop once.
+    /// </summary>
+    public float SoftenUnsure { get; init; }
+
+    /// <summary>What a crop has to read at to be read only once.</summary>
+    public float UnsureScore { get; init; }
+
     public float BoxThresh { get; init; }
     public float UnClipRatio { get; init; }
     public bool DoAngle { get; init; }
