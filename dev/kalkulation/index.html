@@ -520,6 +520,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#einkaeufe" class="md-nav__link">
+    <span class="md-ellipsis">
+      Einkäufe
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#nicht-berucksichtigt" class="md-nav__link">
     <span class="md-ellipsis">
       Übrige Einkäufe
@@ -1540,8 +1549,8 @@ Verkauf, Ware für Ware.</p>
 
 <p>Jede Änderung an Rechnungen, Zuordnung, Sortiment, Rezepten oder
 Ertragsregeln rechnet die Kalkulation sofort neu.</p>
-<p>Der Reiter hat vier Seiten: <strong>Portionen</strong>, <strong>Ertragsregeln</strong>, <strong>Übrige
-Einkäufe</strong> und zuletzt das <strong>Ergebnis</strong>.</p>
+<p>Der Reiter hat fünf Seiten: <strong>Portionen</strong>, <strong>Ertragsregeln</strong>, <strong>Einkäufe</strong>,
+<strong>Übrige Einkäufe</strong> und zuletzt das <strong>Ergebnis</strong>.</p>
 <h2 id="sortiment">Sortiment</h2>
 <p>Das Sortiment sind die Produkte, die der Betrieb führt, mit Bruttopreis und
 Steuersatz, wie sie auf der Karte stehen. Die Produkte und ihre Rezepte kommen
@@ -1637,6 +1646,20 @@ eingetragen. Nachprüfbar bleibt er durch den Bericht, der das Rezept so
 führt, wie es gerechnet ist. Ist ein Rezept für jeden Betrieb falsch, gehört die Korrektur in den Katalog; weicht
 nur dieser Betrieb belegbar ab, etwa mit größeren Portionen oder einem anderen
 Salat, in die Prüfung.</p>
+<h2 id="einkaeufe">Einkäufe</h2>
+<p>Diese Seite zeigt, welche Rechnungspositionen in die Rezepturen eingehen, je
+Ware zusammengefasst. Waren, die so verkauft werden, wie sie eingekauft sind,
+stehen ebenfalls hier. In der Zeile der Ware stehen die Zahl der Positionen, die
+eingekaufte Menge und der Nettobetrag.</p>
+<p>Zu Beginn ist alles zugeklappt. Ein Klick auf eine Ware zeigt ihre Positionen,
+die älteste Rechnung zuerst, mit der Menge laut Rechnung und umgerechnet in die
+Einheit der Ware; ein weiterer Klick klappt sie wieder zu. <strong>Alle aufklappen</strong> und
+<strong>Alle zuklappen</strong> gelten für alle gezeigten Waren. Der Filter findet
+eine Ware über ihren Namen, den Text ihrer Positionen und die Rechnungsnummer.
+Das Symbol am Ende einer Position oder ein Doppelklick öffnet die Rechnung.</p>
+<p>Bestand steht nicht hier, sondern unter <a href="../pruefung/#bestand">Prüfung</a>. Lässt
+sich die Menge einer Position nicht umrechnen, steht sie unter
+<a href="#nicht-berucksichtigt">Übrige Einkäufe</a>.</p>
 <h2 id="nicht-berucksichtigt">Übrige Einkäufe</h2>
 <p>Diese Seite zeigt, was eingekauft wurde, aber nicht über Rezeptur und Preis in
 den Umsatz eingeht, in zwei Listen mit Betrag und Grund.</p>

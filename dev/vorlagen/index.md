@@ -599,6 +599,7 @@ Die folgenden Abschnitte werden aus dem Programmcode erzeugt und stimmen daher m
 | ----------- | ------------------------------------------------ |
 | `invoiceId` | Text                                             |
 | `invoice`   | Text                                             |
+| `date`      | Datum?                                           |
 | `lineNo`    | Zahl                                             |
 | `name`      | Text                                             |
 | `quantity`  | Zahl                                             |

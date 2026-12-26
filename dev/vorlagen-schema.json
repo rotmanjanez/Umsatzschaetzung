@@ -869,6 +869,13 @@
                     "invoice": {
                       "type": "string"
                     },
+                    "date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date"
+                    },
                     "lineNo": {
                       "type": "integer"
                     },
