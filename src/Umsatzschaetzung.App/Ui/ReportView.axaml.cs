@@ -60,10 +60,13 @@ public partial class ReportView : Screen
     }
 
     // The web view starts with the first visit to the Bericht, not with every case opened.
-    protected override void OnEnter()
+    // Opened before the rules are known, it waits for them instead of being drawn once without and once with them.
+    protected override async void OnEnter()
     {
         Preview.Content ??= Web as Control;
-        Load();
+        drawn = null;
+        if (Session.Rules is null) await LoadRules();
+        if (IsActive && drawn is null) Load();
     }
 
     protected override void Render(RuleSet rules) => Load();
@@ -97,7 +100,7 @@ public partial class ReportView : Screen
         while (due && IsActive)
         {
             due = false;
-            await Draw();
+            if (drawn != Session.Stamp) await Draw();
         }
         loading = false;
     }
@@ -110,7 +113,7 @@ public partial class ReportView : Screen
         model.Ready = false;
         model.Note = "Vorschau wird erstellt …";
         var id = Session.Case.Id;
-        await Session.Run(async () =>
+        var shown = await Session.Run(async () =>
         {
             var ct = Ct;
             // The service reads the case from the store, where a change just made may still be on its way.
@@ -119,6 +122,7 @@ public partial class ReportView : Screen
             await ShowHtml(html);
             model.Ready = true;
         });
+        if (!shown) drawn = null;
         if (IsActive && model.Note == "Vorschau wird erstellt …") model.Note = "Vorschau nicht verfügbar";
     }
 
