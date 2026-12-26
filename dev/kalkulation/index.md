@@ -49,14 +49,14 @@ Freie Prozentsätze lassen sich in der Prüfung nicht eintragen. Jeder Abzug hat
 
 ## Rezeptur anpassen
 
-Rechts neben den Portionen steht unter **Rezeptur je Portion** das Rezept des gewählten Produkts, gekennzeichnet mit **Katalog** oder **Nur diese Prüfung**.
+Rechts neben den Portionen steht unter **Rezeptur je Portion** das Rezept des gewählten Produkts, gekennzeichnet mit **Katalog** oder **Nur diese Prüfung**: was in eine Portion geht und welcher Bestandteil die Portionen begrenzt oder im Einkauf fehlt.
 
 - **Im Katalog bearbeiten** öffnet das Produkt unter [Regeln](https://docs.umsatzschaetzung.amtstools.de/latest/regeln/#produkte). Die Änderung gilt für alle Prüfungen.
-- **Für diese Prüfung anpassen** legt eine Abschrift des Rezepts in der Prüfung an. Der Katalog bleibt unverändert.
+- **Für diese Prüfung anpassen** öffnet das Rezept in einem eigenen Fenster. Mit der ersten Änderung legt die Prüfung eine Abschrift davon an. Der Katalog bleibt unverändert.
 
-Die Abschrift ist das ganze Rezept, nicht nur die Abweichung. Ihre Zeilen lassen sich bearbeiten (Produkt, Menge, Einheit, das Plus für **Produkt hinzufügen**); abweichende Zeilen zeigen grau den Katalogwert, etwa **Katalog: 200 g**. Jedes Produkt bleibt in seiner Einheit. Wird das Produkt aus dem Sortiment genommen, entfällt die Anpassung mit.
+Die Abschrift ist das ganze Rezept, nicht nur die Abweichung. Die Zeilen lassen sich im Fenster bearbeiten (Produkt, Menge, Einheit, das Plus für **Produkt hinzufügen**); abweichende Zeilen zeigen grau den Katalogwert, etwa **Katalog: 200 g**. Jedes Produkt bleibt in seiner Einheit. Jede Änderung wird gespeichert und sofort gerechnet; **Fertig** schließt das Fenster. Eine Zeile ohne Produkt oder Menge zählt nicht mit; ist keine mehr gültig, bleibt die zuletzt gespeicherte Rezeptur in Kraft. Wird das Produkt aus dem Sortiment genommen, entfällt die Anpassung mit.
 
-**Auf Katalog zurücksetzen** verwirft die Anpassung. **In den Katalog übernehmen** öffnet die Regeln mit dem angepassten Rezept; ist es dort mit **Übernehmen** bestätigt, entfällt die Anpassung, und das Produkt steht wieder auf **Katalog**.
+Ist das Rezept angepasst, stehen im Fenster zwei weitere Schaltflächen: **Auf Katalog zurücksetzen** verwirft die Anpassung. **In den Katalog übernehmen** öffnet die Regeln mit dem angepassten Rezept; ist es dort mit **Übernehmen** bestätigt, entfällt die Anpassung, und das Produkt steht wieder auf **Katalog**.
 
 Die Prüfung merkt sich, von welchem Stand des Katalogrezepts sie abgeschrieben hat. Ändert sich das Katalogrezept danach, wird nichts übernommen; beim Produkt steht **Katalogrezept seit der Anpassung geändert**, und die Prüferin entscheidet, ob die Anpassung bleibt oder zurückgesetzt wird.
 

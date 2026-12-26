@@ -65,13 +65,13 @@ Ein Klick auf ein Produkt unter **Portionen** öffnet rechts seine Details. Unte
 Passt ein Rezept nicht, gibt es zwei Wege:
 
 - **Im Katalog bearbeiten** öffnet die Regeln auf diesem Produkt. Die Änderung gilt für alle Prüfungen.
-- **Für diese Prüfung anpassen** kopiert das Rezept in die Prüfung. Der Katalog bleibt, wie er ist.
+- **Für diese Prüfung anpassen** öffnet das Rezept in einem eigenen Fenster. Was dort geändert wird, gilt nur in dieser Prüfung. Der Katalog bleibt, wie er ist.
 
-Angepasst lassen sich die Zeilen bearbeiten: Produkt, Menge und Einheit, dazu fügt das Plus (**Produkt hinzufügen**) eine Zeile an. Weicht eine Zeile vom Katalog ab, steht grau daneben, was er vorsieht, etwa **Katalog: 200 g**. Ein Produkt wird in jedem Rezept in seiner Einheit gemessen, auch im angepassten. Die Kalkulation rechnet bei jeder Änderung sofort neu; unter **Portionen** steht beim Produkt **angepasst**, auf **3. Sortiment** **Rezept angepasst**, und ein Klick darauf führt hierher.
+Im Fenster lassen sich die Zeilen bearbeiten: Produkt, Menge und Einheit, dazu fügt das Plus (**Produkt hinzufügen**) eine Zeile an. Weicht eine Zeile vom Katalog ab, steht grau daneben, was er vorsieht, etwa **Katalog: 200 g**. Ein Produkt wird in jedem Rezept in seiner Einheit gemessen, auch im angepassten. Die Kalkulation rechnet bei jeder Änderung sofort neu; unter **Portionen** steht beim Produkt **angepasst**, auf **3. Sortiment** **Rezept angepasst**, und ein Klick darauf führt hierher.
 
 Der Bericht druckt das angepasste Rezept so, wie es gerechnet ist.
 
-Unten stehen zwei Schaltflächen:
+Ist das Rezept angepasst, stehen im Fenster unten zwei Schaltflächen:
 
 - **Auf Katalog zurücksetzen** verwirft die Anpassung.
 - **In den Katalog übernehmen** öffnet die Regeln mit dem angepassten Rezept. Ist es dort gespeichert, entfällt die Anpassung, und das Produkt steht wieder auf **Katalog**.

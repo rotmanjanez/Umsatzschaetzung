@@ -36,7 +36,7 @@ Eine Vorlage ist HTML mit drei Arten von Platzhaltern:
 - Steht ein `{% … %}` allein auf seiner Zeile, verschwindet die Zeile im Ergebnis.
 - Leer, `0`, `false`, eine leere Liste und ein fehlender Wert gelten in `if` als nicht vorhanden.
 
-Beträge sind ganze **Cent**, Sätze **Basispunkte** (1900 = 19 %), Rezeptmengen ganze g, ml oder Stück. Rechnungsmengen stehen in Tausendsteln, Einzelpreise in Millionstel Euro. Ohne Filter erscheint die rohe Zahl.
+Beträge sind ganze **Cent**, Sätze **Basispunkte** (1900 = 19 %), Rezeptmengen ganze g, ml oder Stück. Rechnungsmengen stehen in Tausendsteln, Einzelpreise in Millionstel Euro. Ohne Filter erscheint die rohe Zahl. Fehlt ein Datum oder eine Zahl, bleibt die Stelle leer.
 
 ## Daten
 
