@@ -128,6 +128,13 @@ public partial class ProductsView : Screen
         Load();
     }
 
+    // Only the suggestions come from the invoices; the rows, one of them maybe being typed in, stay.
+    // A refresh already due saves what was typed; put off by each invoice of an import it would come too late.
+    protected override void InvoicesChanged()
+    {
+        if (!timer.IsEnabled) Schedule(600);
+    }
+
     void Load()
     {
         if (Session.Case is not { } kase || Session.Rules is not { } rs) return;

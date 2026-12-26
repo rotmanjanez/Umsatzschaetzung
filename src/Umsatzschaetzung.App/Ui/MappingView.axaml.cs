@@ -142,6 +142,7 @@ public partial class MappingView : Screen
             return true;
         }
         if (moved || again.MappingId != kept!.MappingId) Detail.Show(again);
+        else Detail.Keep(again);
         Groups.ScrollIntoView(again, null);
         if (focused) Groups.Focus();
         return true;

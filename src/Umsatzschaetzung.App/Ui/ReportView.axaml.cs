@@ -40,7 +40,8 @@ public partial class ReportView : Screen
     const string Unavailable = "Berichtsvorschau nicht verfügbar, Web-Komponente konnte nicht geladen werden";
 
     readonly ReportModel model = new();
-    bool picking;
+    bool picking, loading, due;
+    Stamp? drawn;
 
     internal IHtmlPreview Web { get; } = App.HtmlPreview();
 
@@ -50,7 +51,8 @@ public partial class ReportView : Screen
     {
         InitializeComponent();
         DataContext = model;
-        Session.CaseChanged += () => { if (IsActive && Session.Case?.TemplateId != model.Template?.Id) Load(); };
+        // The report shows all of the case, whichever window changed it.
+        Session.CaseChanged += () => { if (IsActive && drawn != Session.Stamp) Load(); };
         model.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ReportModel.Template) && !picking) Pick();
@@ -74,7 +76,7 @@ public partial class ReportView : Screen
         if (Session.Rules is { } rs)
             foreach (var t in RulesView.Templates(rs))
                 choices.Add(new TemplateChoice(t.Default ? null : t.Id, t.Default ? t.Name + " (Standard)" : t.Name));
-        model.Templates = choices;
+        if (!choices.SequenceEqual(model.Templates)) model.Templates = choices;
         model.Template = choices.Find(c => c.Id == kase.TemplateId) ?? choices.FirstOrDefault();
         picking = false;
     }
@@ -83,13 +85,27 @@ public partial class ReportView : Screen
     {
         if (Session.Case is not { } kase || model.Template is not { } choice || kase.TemplateId == choice.Id) return;
         kase.TemplateId = choice.Id;
-        if (!await Session.SaveCase(At("template"), CancellationToken.None)) return;
-        Load();
+        await Session.SaveCase(At("template"), CancellationToken.None);
     }
 
+    // One preview at a time: what changes while it is made is in the next one.
     async void Load()
     {
+        due = true;
+        if (loading) return;
+        loading = true;
+        while (due && IsActive)
+        {
+            due = false;
+            await Draw();
+        }
+        loading = false;
+    }
+
+    async Task Draw()
+    {
         if (Session.Case is null) return;
+        drawn = Session.Stamp;
         ShowTemplates(Session.Case);
         model.Ready = false;
         model.Note = "Vorschau wird erstellt …";
@@ -97,6 +113,8 @@ public partial class ReportView : Screen
         await Session.Run(async () =>
         {
             var ct = Ct;
+            // The service reads the case from the store, where a change just made may still be on its way.
+            await Session.Saved.WaitAsync(ct);
             var html = await Task.Run(async () => (await Session.Service.Reports.Render(id, false, ct)).Html, ct);
             await ShowHtml(html);
             model.Ready = true;
@@ -124,6 +142,7 @@ public partial class ReportView : Screen
         model.Busy = true;
         await Session.Run(async () =>
         {
+            await Session.Saved.WaitAsync(Ct);
             if (App.SingleViewPrint is { } print)
             {
                 print((await Session.Service.Reports.Render(caseId, false, Ct)).Html);

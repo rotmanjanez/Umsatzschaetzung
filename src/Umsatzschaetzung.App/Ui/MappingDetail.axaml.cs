@@ -345,6 +345,19 @@ public partial class MappingDetail : UserControl
         Show(g);
     }
 
+    // The same position after the invoices changed: its lines may have moved, what is typed here stays.
+    public void Keep(LineGroup g)
+    {
+        Group = g;
+        model.Total = Total(g);
+    }
+
+    static string Total(LineGroup g)
+    {
+        var total = Format.Quantity(g.Quantity, g.Unit);
+        return g.Lines.Count == 1 ? total : total + " in " + g.Lines.Count + " Positionen";
+    }
+
     public async void Show(LineGroup? g)
     {
         var seq = ++suggestSeq;
@@ -359,8 +372,7 @@ public partial class MappingDetail : UserControl
         }
         model.Title = g.Name;
         model.Supplier = g.Supplier;
-        var total = Format.Quantity(g.Quantity, g.Unit);
-        model.Total = g.Lines.Count == 1 ? total : total + " in " + g.Lines.Count + " Positionen";
+        model.Total = Total(g);
         model.Current = g.MappingId is null || Session.Rules is null ? ""
             : Names.Mapping(Session.Rules.With(Session.Case.Mappings), g.MappingId) + " · " + g.StateText.ToLowerInvariant();
         model.CurrentAuto = g.IsAutomatic;

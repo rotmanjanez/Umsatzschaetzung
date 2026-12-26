@@ -267,8 +267,9 @@ public sealed class Session : Observable
         kase.MappedStore = stored.MappedStore;
         CaseParts.Take(recorded, kase, invoice, stored.Mappings.Count > 0);
         revision++;
-        CaseChanged?.Invoke();
+        // Asked for first, so that a page drawn again on the change waits for it.
         if (since != puts || since % 2 == 1) _ = Store(kase, CancellationToken.None);
+        CaseChanged?.Invoke();
     }
 
     public void CloseCase()

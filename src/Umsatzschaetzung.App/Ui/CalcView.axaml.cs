@@ -85,7 +85,7 @@ public partial class CalcView : Screen
     readonly DispatcherTimer timer = new();
     readonly HashSet<string> promoting = [];
     int generation;
-    bool filling, choosing;
+    bool filling, choosing, following, followDue;
     string edited = "", revealing = "";
     (Case Case, RuleSet Rules, RuleSet Catalog, Report Report, List<ProductRow> Sold)? shown;
     Stamp? drawn;
@@ -109,7 +109,23 @@ public partial class CalcView : Screen
         if (Session.Case is not null) await LoadRules();
     }
 
-    protected override async void Render(RuleSet rs)
+    protected override async void Render(RuleSet rs) => await Draw(rs);
+
+    // Invoices that change while a result is worked out share the next one instead of each asking for its own.
+    protected override async void InvoicesChanged()
+    {
+        followDue = true;
+        if (following) return;
+        following = true;
+        while (followDue && IsActive && Session.Rules is { } rs)
+        {
+            followDue = false;
+            await Draw(rs);
+        }
+        following = false;
+    }
+
+    async Task Draw(RuleSet rs)
     {
         if (Session.Case is not { } kase || Drawn()) return;
         var stamp = Session.Stamp;
@@ -213,8 +229,11 @@ public partial class CalcView : Screen
 
     void ShowYields(Case kase, RuleSet rs)
     {
+        var groups = Yields.Groups(kase, rs, Session.CategoryName);
+        // Drawn anew only when something differs, an open choice would close.
+        if (Yields.Same(groups, model.Yields)) return;
         model.Yields.Clear();
-        foreach (var group in Yields.Groups(kase, rs, Session.CategoryName))
+        foreach (var group in groups)
         {
             foreach (var row in group.Rows) row.Changed += () => YieldChosen(row);
             model.Yields.Add(group);
@@ -286,6 +305,7 @@ public partial class CalcView : Screen
         lists[3].Height = ex.HasOmitted ? GridLength.Star : new GridLength(0);
         if (again is null) Mapping.Show(null);
         else if (again.Group.MappingId != kept!.Group.MappingId || again.Why != kept.Why) Mapping.Show(again.Group);
+        else Mapping.Keep(again.Group);
     }
 
     void ExcludedSelected(object? sender, SelectionChangedEventArgs e)

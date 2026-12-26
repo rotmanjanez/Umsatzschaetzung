@@ -73,6 +73,16 @@ public static class Yields
         .Select(r => new YieldChoice { ProductId = r.Choice.ProductId, CategoryId = r.Choice.CategoryId, YieldRuleId = r.Selected!.Rule?.Id })
         .ToList();
 
+    public static bool Same(IEnumerable<YieldKindGroup> a, IEnumerable<YieldKindGroup> b)
+    {
+        List<YieldGroupRow> x = [.. a.SelectMany(g => g.Rows)], y = [.. b.SelectMany(g => g.Rows)];
+        return x.Count == y.Count && x.Zip(y).All(p =>
+            p.First.Label == p.Second.Label
+            && p.First.Choice.ProductId == p.Second.Choice.ProductId && p.First.Choice.CategoryId == p.Second.Choice.CategoryId
+            && p.First.Selected?.Rule == p.Second.Selected?.Rule
+            && p.First.Options.Select(o => o.Rule).SequenceEqual(p.Second.Options.Select(o => o.Rule)));
+    }
+
     static List<YieldGroupRow> Sorted(List<YieldGroupRow> rows) =>
         rows.OrderBy(r => r.Label, StringComparer.Ordinal).ToList();
 

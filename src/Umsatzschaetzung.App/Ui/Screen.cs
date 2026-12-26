@@ -8,6 +8,7 @@ public abstract class Screen : UserControl
 {
     CancellationTokenSource? cts;
     string? reveal;
+    List<Invoice> invoices = [];
 
     protected Screen(Session session) => Session = session;
 
@@ -34,7 +35,9 @@ public abstract class Screen : UserControl
         if (cts is not null) return;
         reveal = item;
         cts = new CancellationTokenSource();
+        invoices = [.. Session.Case?.Invoices ?? []];
         Session.RulesChanged += Redraw;
+        Session.CaseChanged += CompareInvoices;
         OnEnter();
     }
 
@@ -50,6 +53,7 @@ public abstract class Screen : UserControl
     {
         if (cts is null) return;
         Session.RulesChanged -= Redraw;
+        Session.CaseChanged -= CompareInvoices;
         OnLeave();
         cts.Cancel();
         cts.Dispose();
@@ -74,4 +78,16 @@ public abstract class Screen : UserControl
     }
 
     protected virtual void OnLeave() { }
+
+    // An invoice is changed in a window of its own, or comes in by an import, while the screen stays
+    // open: what it works out from the invoices is worked out again here. Storing one puts a new one
+    // in its place, so what the screen itself changes on the case does not end up here.
+    protected virtual void InvoicesChanged() { }
+
+    void CompareInvoices()
+    {
+        if (Session.Case is not { } kase || kase.Invoices.SequenceEqual(invoices)) return;
+        invoices = [.. kase.Invoices];
+        InvoicesChanged();
+    }
 }
