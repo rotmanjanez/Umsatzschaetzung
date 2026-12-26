@@ -59,7 +59,8 @@ Eine Vorlage ist HTML mit drei Arten von Platzhaltern:
 
 Beträge sind ganze **Cent**, Sätze **Basispunkte** (1900 = 19 %), Rezeptmengen
 ganze g, ml oder Stück. Rechnungsmengen stehen in Tausendsteln, Einzelpreise in
-Millionstel Euro. Ohne Filter erscheint die rohe Zahl.
+Millionstel Euro. Ohne Filter erscheint die rohe Zahl. Fehlt ein Datum oder eine
+Zahl, bleibt die Stelle leer.
 
 ## Daten
 

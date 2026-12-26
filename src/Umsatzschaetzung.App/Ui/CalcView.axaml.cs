@@ -36,6 +36,8 @@ public sealed record RecipeUse(string Name, string Amount, string Note)
     public bool HasNote => Note != "";
 }
 
+public sealed record RecipeSummary(string ProductId, List<RecipeUse> Uses, bool Adjusted, bool Stale);
+
 public sealed record ProductDetail(string Name, List<KV> Facts, string Note)
 {
     public bool HasNote => Note != "";
@@ -45,7 +47,7 @@ public sealed class CalcModel : Observable
 {
     bool busy, hasResult, noInvoices, slow;
     ProductDetail? detail;
-    RecipeEditor? editor;
+    RecipeSummary? recipe;
 
     public Rows<ResultRow> Products { get; } = [];
     public Rows<RevenueRow> Revenue { get; } = [];
@@ -58,7 +60,7 @@ public sealed class CalcModel : Observable
     public bool EmptyAssortment => Products.Count == 0;
     public ProductDetail? Detail { get => detail; set { if (Set(ref detail, value)) Raise(nameof(NoDetail)); } }
     public bool NoDetail => detail is null;
-    public RecipeEditor? Editor { get => editor; set => Set(ref editor, value); }
+    public RecipeSummary? Recipe { get => recipe; set => Set(ref recipe, value); }
     public bool HasResult { get => hasResult; set { if (Set(ref hasResult, value)) Raise(nameof(Calculating)); } }
     public bool NoInvoices { get => noInvoices; set { if (Set(ref noInvoices, value)) Raise(nameof(Calculating)); } }
     public bool Slow { get => slow; set { if (Set(ref slow, value)) Raise(nameof(Calculating)); } }
@@ -87,6 +89,7 @@ public partial class CalcView : Screen
     string edited = "", revealing = "";
     (Case Case, RuleSet Rules, RuleSet Catalog, Report Report, List<ProductRow> Sold)? shown;
     Stamp? drawn;
+    RecipeEditor? editor;
 
     public CalcView(Session session) : base(session)
     {
@@ -333,7 +336,7 @@ public partial class CalcView : Screen
             || sold.Find(p => p.ProductId == row.ProductId) is not { } p || !rs.Products.TryGetValue(p.ProductId, out var product))
         {
             model.Detail = null;
-            model.Editor = null;
+            model.Recipe = null;
             return;
         }
         List<KV> facts = [new("Portionen", row.Portions), new("Einsatz je Portion", row.Cost)];
@@ -362,23 +365,18 @@ public partial class CalcView : Screen
         ShowRecipe(catalog, product.Id, lines, recipe);
     }
 
-    // The editor outlives a recalculation, so a line being typed keeps its focus; only the notes move.
+    // An open editor outlives a recalculation, so a line being typed keeps its focus; only the notes move.
     void ShowRecipe(RuleSet catalog, string productId, List<PartLine> lines, List<RecipeUse> uses)
     {
         var cp = Listed(productId);
-        var own = cp?.Recipe;
-        var editor = model.Editor;
-        if (editor is null || editor.ProductId != productId || editor.Adjusted != (own is not null))
-        {
-            editor = new RecipeEditor(productId) { Adjusted = own is not null };
-            var options = Choices(productId);
-            foreach (var l in own ?? []) editor.Add(new CaseRecipeRow(options, l));
-            var edited = editor;
-            edited.Edited += () => RecipeEdited(edited);
-            model.Editor = editor;
-        }
-        editor.Uses = uses;
-        editor.Stale = cp is not null && Recipes.Stale(cp, catalog);
+        var stale = cp is not null && Recipes.Stale(cp, catalog);
+        model.Recipe = new RecipeSummary(productId, uses, cp?.Recipe is { Count: > 0 }, stale);
+        if (editor?.ProductId != productId) return;
+        editor.Adjusted = model.Recipe.Adjusted;
+        editor.Stale = stale;
+        // The rules can change beside the open editor: the catalog's lines follow, one's own are told apart by their basis.
+        if (!editor.Adjusted && editor.Untouched && catalog.Products.TryGetValue(productId, out var p) && Recipes.Basis(p) != editor.Basis)
+            editor.Fill(p.Recipe, Recipes.Basis(p), Choices(productId));
         editor.Compare(catalog, CatalogRecipe(catalog, productId));
         var notes = new Dictionary<string, string>();
         for (var i = 0; i < lines.Count && i < uses.Count; i++) notes.TryAdd(lines[i].PartId, uses[i].Note);
@@ -390,59 +388,60 @@ public partial class CalcView : Screen
 
     CaseProduct? Listed(string productId) => Session.Case?.Products.Find(p => p.ProductId == productId);
 
+    // The first change makes the recipe the case's own, copied from the catalog as it stands.
     void RecipeEdited(RecipeEditor editor)
     {
-        if (Listed(editor.ProductId) is not { Recipe: { } own } cp || shown is not { } s) return;
+        if (Listed(editor.ProductId) is not { } cp || shown is not { } s
+            || !s.Catalog.Products.TryGetValue(editor.ProductId, out var p)) return;
         var lines = editor.Lines();
-        // No line at all is no recipe of the case's own: the catalog's counts again.
-        editor.Emptied = lines.Count == 0 && editor.Rows.Count > 0;
-        editor.Compare(s.Catalog, CatalogRecipe(s.Catalog, editor.ProductId));
-        if (editor.Emptied || Recipes.Same(lines, own)) return;
+        // No line at all is no recipe of the case's own: the last one that was counts on.
+        editor.Emptied = lines.Count == 0;
+        editor.Compare(s.Catalog, p.Recipe);
+        if (editor.Emptied || Recipes.Same(lines, cp.Recipe ?? p.Recipe)) return;
+        if (cp.Recipe is null) cp.RecipeBasis = editor.Basis;
         cp.Recipe = lines;
+        editor.Adjusted = true;
         edited = ProductItem + cp.ProductId;
         Schedule(600);
     }
 
     void AdjustRecipe(object? sender, RoutedEventArgs e)
     {
-        if (model.Editor is not { } editor || Listed(editor.ProductId) is not { } cp || shown is not { } s
-            || !s.Catalog.Products.TryGetValue(editor.ProductId, out var p)) return;
-        cp.Recipe = [.. p.Recipe.Select(l => new PartLine { PartId = l.PartId, Amount = l.Amount, Unit = l.Unit })];
-        cp.RecipeBasis = Recipes.Basis(p);
-        edited = ProductItem + cp.ProductId;
+        if (editor is not null || model.Recipe is not { } recipe || model.Detail is not { } detail
+            || Listed(recipe.ProductId) is not { } cp || shown is not { } s
+            || !s.Catalog.Products.TryGetValue(recipe.ProductId, out var p)) return;
+        var open = editor = new RecipeEditor(recipe.ProductId);
+        open.Fill(cp.Recipe ?? p.Recipe, Recipes.Basis(p), Choices(recipe.ProductId));
+        open.Edited += () => RecipeEdited(open);
         ProductSelected(null, null);
-        Schedule(0);
+        var pane = RecipePane.Open(this, Session, open, detail.Name, () => editor = null);
+        pane.ResetConfirmed += () => ResetRecipe(open);
+        pane.Promoted += () => PromoteRecipe(open);
     }
 
-    async void ResetRecipe(object? sender, RoutedEventArgs e)
+    void ResetRecipe(RecipeEditor editor)
     {
-        if (model.Editor is not { } editor || Listed(editor.ProductId) is not { Recipe: not null }) return;
-        var confirmed = await Dialog.Confirm(this,
-            "Die Rezeptur dieser Prüfung geht verloren. Danach gilt wieder das Katalogrezept.",
-            "Auf Katalog zurücksetzen");
-        if (!confirmed || Listed(editor.ProductId) is not { } cp) return;
+        if (Listed(editor.ProductId) is not { Recipe: not null } cp || shown is not { } s
+            || !s.Catalog.Products.TryGetValue(editor.ProductId, out var p)) return;
         promoting.Remove(cp.ProductId);
         Drop(cp);
         edited = ProductItem + cp.ProductId;
+        editor.Fill(p.Recipe, Recipes.Basis(p), Choices(editor.ProductId));
+        editor.Adjusted = false;
         ProductSelected(null, null);
         Schedule(0);
     }
 
-    void PromoteRecipe(object? sender, RoutedEventArgs e)
+    void PromoteRecipe(RecipeEditor editor)
     {
-        if (model.Editor is not { } editor || Listed(editor.ProductId)?.Recipe is not { } own) return;
+        if (Listed(editor.ProductId)?.Recipe is not { } own) return;
         promoting.Add(editor.ProductId);
         Session.EditProduct(editor.ProductId, [.. own.Select(l => new PartLine { PartId = l.PartId, Amount = l.Amount, Unit = l.Unit })]);
     }
 
     void EditCatalog(object? sender, RoutedEventArgs e)
     {
-        if (model.Editor is { } editor) Session.EditProduct(editor.ProductId);
-    }
-
-    void AddRecipeLine(object? sender, RoutedEventArgs e)
-    {
-        if (model.Editor is { } editor) editor.Add(new CaseRecipeRow(Choices(editor.ProductId), null));
+        if (model.Recipe is { } recipe) Session.EditProduct(recipe.ProductId);
     }
 
     // Its own stock the calculation takes by itself; a part is something else, and none it is made into.
@@ -450,13 +449,6 @@ public partial class CalcView : Screen
     {
         var loop = shown is { } s ? PartRow.Containing(s.Rules, productId) : [];
         return [.. Session.Products().Where(p => p.Id != productId && !loop.Contains(p.Id))];
-    }
-
-    void RemoveRecipeLine(object? sender, RoutedEventArgs e)
-    {
-        if ((sender as Control)?.DataContext is not CaseRecipeRow row || model.Editor is not { } editor) return;
-        editor.Rows.Remove(row);
-        RecipeEdited(editor);
     }
 
     static string? Issue(Case c, RuleSet rs, Dictionary<string, SupplyRow> supply, ProductRow product, PartLine line)

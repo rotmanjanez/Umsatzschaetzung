@@ -504,6 +504,8 @@ public partial class RulesView : Screen
     void ProductSelected(object? sender, SelectionChangedEventArgs e)
     {
         if (loading || ProductGrid.SelectedItem is not ProductItem item) return;
+        // The list tells of its selection once more when it is first shown; what was put in the form since stays.
+        if (model.Products is { Active: true, Loaded: { } shown } && shown == item.Product) return;
         _ = productSave.Now();
         LoadProduct(item.Product);
     }

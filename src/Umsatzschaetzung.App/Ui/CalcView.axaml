@@ -156,96 +156,42 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </StackPanel>
-                                <StackPanel DataContext="{Binding Editor}" x:DataType="ui:RecipeEditor">
-                                    <StackPanel IsVisible="{Binding !Adjusted}">
-                                        <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,8">
-                                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                                <TextBlock Text="Rezeptur je Portion" Theme="{StaticResource FieldLabel}" Margin="0" AutomationProperties.HeadingLevel="3"/>
-                                                <Border Theme="{StaticResource Badge}" ToolTip.Tip="Es gilt das Rezept aus dem Katalog.">
-                                                    <TextBlock Text="Katalog" Theme="{StaticResource BadgeText}" AutomationProperties.HelpText="Es gilt das Rezept aus dem Katalog."/>
-                                                </Border>
-                                            </StackPanel>
-                                            <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Click="AdjustRecipe" AutomationProperties.AutomationId="RecipeAdjust"
-                                                    AutomationProperties.Name="Für diese Prüfung anpassen" AutomationProperties.HelpText="Gilt nur in dieser Prüfung, der Katalog bleibt unverändert."
-                                                    ToolTip.Tip="Für diese Prüfung anpassen&#10;Gilt nur in dieser Prüfung, der Katalog bleibt unverändert.">
-                                                <PathIcon Data="{StaticResource EditIcon}" Width="14" Height="14"/>
-                                            </Button>
-                                            <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Margin="0" Click="EditCatalog" AutomationProperties.AutomationId="RecipeEditCatalog"
-                                                    AutomationProperties.Name="Im Katalog bearbeiten" AutomationProperties.HelpText="Ändert das Rezept für alle Prüfungen."
-                                                    ToolTip.Tip="Im Katalog bearbeiten&#10;Ändert das Rezept für alle Prüfungen.">
-                                                <PathIcon Data="{StaticResource RulesIcon}" Width="14" Height="14"/>
-                                            </Button>
-                                        </Grid>
-                                        <ItemsControl ItemsSource="{Binding Uses}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="ui:RecipeUse">
-                                                    <StackPanel Margin="0,0,0,8">
-                                                        <Grid ColumnDefinitions="*,Auto">
-                                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
-                                                            <TextBlock Grid.Column="1" Text="{Binding Amount}" Theme="{StaticResource Number}" Margin="16,0,0,0"/>
-                                                        </Grid>
-                                                        <TextBlock Text="{Binding Note}" Theme="{StaticResource Muted}" TextWrapping="Wrap" IsVisible="{Binding HasNote}"/>
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </StackPanel>
-                                    <Border IsVisible="{Binding Adjusted}" BorderBrush="{DynamicResource InfoBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
-                                        <StackPanel>
-                                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-                                                <TextBlock Text="Rezeptur für diese Prüfung" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.HeadingLevel="3"/>
-                                                <Border Grid.Column="1" Theme="{StaticResource BadgeInfo}" Margin="8,0,0,0"
-                                                        ToolTip.Tip="Gilt nur in dieser Prüfung, der Katalog bleibt unverändert.">
-                                                    <TextBlock Text="Nur diese Prüfung" Theme="{StaticResource BadgeText}" AutomationProperties.HelpText="Gilt nur in dieser Prüfung, der Katalog bleibt unverändert."/>
-                                                </Border>
-                                            </Grid>
-                                            <ItemsControl ItemsSource="{Binding Rows}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="ui:CaseRecipeRow">
-                                                        <StackPanel Margin="0,0,0,10">
-                                                            <Grid ColumnDefinitions="*,Auto">
-                                                                <ui:ProductBox Choices="{Binding Options}" SelectedItem="{Binding Part, Mode=TwoWay}" HorizontalAlignment="Stretch"
-                                                                               AutomationProperties.AutomationId="RecipePart"/>
-                                                                <Button Grid.Column="1" Theme="{StaticResource DangerIcon}" ToolTip.Tip="Produkt entfernen" Click="RemoveRecipeLine"
-                                                                        AutomationProperties.Name="{Binding RemoveName}" AutomationProperties.AutomationId="RecipeRemovePart">
-                                                                    <PathIcon Data="{StaticResource DeleteIcon}" Width="14" Height="14"/>
-                                                                </Button>
-                                                            </Grid>
-                                                            <Grid ColumnDefinitions="96,Auto,*" Margin="0,4,0,0">
-                                                                <TextBox Theme="{StaticResource NumberBox}" Text="{Binding Amount, Mode=TwoWay}" Classes.invalid="{Binding AmountInvalid}"
-                                                                         AutomationProperties.Name="Menge" AutomationProperties.HelpText="{Binding AmountHint}"
-                                                                         AutomationProperties.AutomationId="RecipeAmount"/>
-                                                                <ComboBox Grid.Column="1" ItemsSource="{Binding Units}" SelectedIndex="{Binding UnitIndex, Mode=TwoWay}" Classes.invalid="{Binding UnitMismatch}" ToolTip.Tip="{Binding UnitHint}" AutomationProperties.HelpText="{Binding UnitHint}"
-                                                                          Width="120" Margin="6,0,0,0" AutomationProperties.Name="Einheit" AutomationProperties.AutomationId="RecipeUnit"/>
-                                                                <TextBlock Grid.Column="2" Text="{Binding CatalogValue}" Theme="{StaticResource Muted}" FontSize="12"
-                                                                           Margin="10,0,0,0" IsVisible="{Binding Differs}"/>
-                                                            </Grid>
-                                                            <TextBlock Text="{Binding Note}" Theme="{StaticResource Muted}" Margin="0,2,0,0" IsVisible="{Binding HasNote}"/>
-                                                        </StackPanel>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                            <TextBlock Text="Ohne gültige Zeile bleibt die zuletzt gespeicherte Rezeptur in Kraft." Theme="{StaticResource Muted}"
-                                                       FontSize="12" Margin="0,0,0,8" IsVisible="{Binding Emptied}"/>
-                                            <Grid ColumnDefinitions="*,Auto,Auto">
-                                                <Button Theme="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Click="AddRecipeLine" ToolTip.Tip="Produkt hinzufügen"
-                                                        AutomationProperties.Name="Produkt hinzufügen" AutomationProperties.AutomationId="RecipeAddPart">
-                                                    <PathIcon Data="{StaticResource NewIcon}" Width="14" Height="14"/>
-                                                </Button>
-                                                <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Click="PromoteRecipe" AutomationProperties.AutomationId="RecipePromote"
-                                                        AutomationProperties.Name="In den Katalog übernehmen" AutomationProperties.HelpText="Macht diese Rezeptur zum Katalogrezept für alle Prüfungen."
-                                                        ToolTip.Tip="In den Katalog übernehmen&#10;Macht diese Rezeptur zum Katalogrezept für alle Prüfungen.">
-                                                    <PathIcon Data="{StaticResource PromoteIcon}" Width="14" Height="14"/>
-                                                </Button>
-                                                <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Margin="0" Foreground="{DynamicResource DangerBrush}" Click="ResetRecipe" AutomationProperties.AutomationId="RecipeReset"
-                                                        AutomationProperties.Name="Auf Katalog zurücksetzen" AutomationProperties.HelpText="Verwirft die Rezeptur dieser Prüfung, danach gilt das Katalogrezept."
-                                                        ToolTip.Tip="Auf Katalog zurücksetzen&#10;Verwirft die Rezeptur dieser Prüfung, danach gilt das Katalogrezept.">
-                                                    <PathIcon Data="{StaticResource ResetIcon}" Width="14" Height="14"/>
-                                                </Button>
-                                            </Grid>
-                                            <TextBlock Text="Katalogrezept seit der Anpassung geändert" Theme="{StaticResource Muted}" Margin="0,10,0,0" IsVisible="{Binding Stale}"/>
+                                <StackPanel DataContext="{Binding Recipe}" x:DataType="ui:RecipeSummary">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,8">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <TextBlock Text="Rezeptur je Portion" Theme="{StaticResource FieldLabel}" Margin="0" AutomationProperties.HeadingLevel="3"/>
+                                            <Border Theme="{StaticResource Badge}" ToolTip.Tip="Es gilt das Rezept aus dem Katalog." IsVisible="{Binding !Adjusted}">
+                                                <TextBlock Text="Katalog" Theme="{StaticResource BadgeText}" AutomationProperties.HelpText="Es gilt das Rezept aus dem Katalog."/>
+                                            </Border>
+                                            <Border Theme="{StaticResource BadgeInfo}" ToolTip.Tip="Gilt nur in dieser Prüfung, der Katalog bleibt unverändert." IsVisible="{Binding Adjusted}">
+                                                <TextBlock Text="Nur diese Prüfung" Theme="{StaticResource BadgeText}" AutomationProperties.HelpText="Gilt nur in dieser Prüfung, der Katalog bleibt unverändert."/>
+                                            </Border>
                                         </StackPanel>
-                                    </Border>
+                                        <Button Grid.Column="1" Theme="{StaticResource SecondaryButton}" Click="AdjustRecipe" AutomationProperties.AutomationId="RecipeAdjust"
+                                                AutomationProperties.Name="Für diese Prüfung anpassen" AutomationProperties.HelpText="Gilt nur in dieser Prüfung, der Katalog bleibt unverändert."
+                                                ToolTip.Tip="Für diese Prüfung anpassen&#10;Gilt nur in dieser Prüfung, der Katalog bleibt unverändert.">
+                                            <PathIcon Data="{StaticResource EditIcon}" Width="14" Height="14"/>
+                                        </Button>
+                                        <Button Grid.Column="2" Theme="{StaticResource SecondaryButton}" Margin="0" Click="EditCatalog" AutomationProperties.AutomationId="RecipeEditCatalog"
+                                                AutomationProperties.Name="Im Katalog bearbeiten" AutomationProperties.HelpText="Ändert das Rezept für alle Prüfungen."
+                                                ToolTip.Tip="Im Katalog bearbeiten&#10;Ändert das Rezept für alle Prüfungen.">
+                                            <PathIcon Data="{StaticResource RulesIcon}" Width="14" Height="14"/>
+                                        </Button>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Uses}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="ui:RecipeUse">
+                                                <StackPanel Margin="0,0,0,8">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Amount}" Theme="{StaticResource Number}" Margin="16,0,0,0"/>
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Note}" Theme="{StaticResource Muted}" TextWrapping="Wrap" IsVisible="{Binding HasNote}"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="Katalogrezept seit der Anpassung geändert" Theme="{StaticResource Muted}" TextWrapping="Wrap" IsVisible="{Binding Stale}"/>
                                 </StackPanel>
                                 <TextBlock Text="{Binding Detail.Note}" Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding Detail.HasNote}"/>
                                 </StackPanel>

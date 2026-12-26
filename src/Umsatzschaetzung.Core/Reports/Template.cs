@@ -133,20 +133,21 @@ public static class Template
 
     sealed record Filter(string Usage, string Help, Func<JsonNode?, JsonNode?[], string> Apply);
 
+    // Eine Rechnung kann ohne Datum oder ausgewiesene Summe bleiben: was fehlt, bleibt im Bericht leer.
     static readonly Dictionary<string, Filter> Filters = new()
     {
-        ["date"] = new("date", "Datum JJJJ-MM-TT als TT.MM.JJJJ", (n, _) => Format.Date(DateOnly.Parse(Print(n)))),
-        ["day"] = new("day", "Zeitpunkt als Tag TT.MM.JJJJ", (n, _) => Format.Day(DateTimeOffset.Parse(Print(n)))),
+        ["date"] = new("date", "Datum JJJJ-MM-TT als TT.MM.JJJJ", (n, _) => n is null ? "" : Format.Date(DateOnly.Parse(Print(n)))),
+        ["day"] = new("day", "Zeitpunkt als Tag TT.MM.JJJJ", (n, _) => n is null ? "" : Format.Day(DateTimeOffset.Parse(Print(n)))),
         ["sparte"] = new("sparte", "Sparte als Wort: Getränke, Speisen, Handelsware, Übrige", (n, _) => Print(n) switch { "getraenke" => "Getränke", "speisen" => "Speisen", "handelsware" => "Handelsware", _ => "Übrige" }),
-        ["cents"] = new("cents", "Cent als Euro mit zwei Nachkommastellen", (n, _) => Format.Cents(Number(n))),
-        ["bp"] = new("bp", "Basispunkte als Prozent", (n, _) => Format.Bp(Number(n))),
-        ["portions"] = new("portions", "Anzahl mit „Portion“ oder „Portionen“", (n, _) => Format.Portions(Number(n))),
-        ["group"] = new("group", "Ganzzahl mit Tausenderpunkten", (n, _) => Format.Group(Number(n))),
-        ["milli"] = new("milli", "Tausendstel als Dezimalzahl", (n, _) => Format.Milli(Number(n))),
-        ["micro"] = new("micro", "Millionstel als Dezimalzahl", (n, _) => Format.Micro(Number(n))),
-        ["qty"] = new("qty:einheit", "Menge in der Rezepteinheit (g, ml, Stück), ab 1000 in kg oder l", (n, a) => Format.Qty(Number(n), Enum<Unit>(a[0]))),
-        ["quantity"] = new("quantity:einheitencode", "Rechnungsmenge mit Einheitencode (UN/ECE Rec 20)", (n, a) => Format.Quantity(Number(n), Print(a[0]))),
-        ["price"] = new("price:preisbasis:einheitencode", "Einzelpreis je Preisbasis und Einheit", (n, a) => Format.UnitPrice(Number(n), Number(a[0]), Print(a[1]))),
+        ["cents"] = new("cents", "Cent als Euro mit zwei Nachkommastellen", (n, _) => n is null ? "" : Format.Cents(Number(n))),
+        ["bp"] = new("bp", "Basispunkte als Prozent", (n, _) => n is null ? "" : Format.Bp(Number(n))),
+        ["portions"] = new("portions", "Anzahl mit „Portion“ oder „Portionen“", (n, _) => n is null ? "" : Format.Portions(Number(n))),
+        ["group"] = new("group", "Ganzzahl mit Tausenderpunkten", (n, _) => n is null ? "" : Format.Group(Number(n))),
+        ["milli"] = new("milli", "Tausendstel als Dezimalzahl", (n, _) => n is null ? "" : Format.Milli(Number(n))),
+        ["micro"] = new("micro", "Millionstel als Dezimalzahl", (n, _) => n is null ? "" : Format.Micro(Number(n))),
+        ["qty"] = new("qty:einheit", "Menge in der Rezepteinheit (g, ml, Stück), ab 1000 in kg oder l", (n, a) => n is null ? "" : Format.Qty(Number(n), Enum<Unit>(a[0]))),
+        ["quantity"] = new("quantity:einheitencode", "Rechnungsmenge mit Einheitencode (UN/ECE Rec 20)", (n, a) => n is null ? "" : Format.Quantity(Number(n), Print(a[0]))),
+        ["price"] = new("price:preisbasis:einheitencode", "Einzelpreis je Preisbasis und Einheit", (n, a) => n is null ? "" : Format.UnitPrice(Number(n), Number(a[0]), Print(a[1]))),
         ["unitname"] = new("unitname", "Einheitencode als Bezeichnung", (n, _) => Units.Label(Print(n))),
     };
 

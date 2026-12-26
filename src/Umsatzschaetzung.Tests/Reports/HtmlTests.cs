@@ -110,6 +110,18 @@ public class HtmlTests
         Assert.DoesNotContain("<img", html, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void AnInvoiceWithoutADateIsListedWithoutOne()
+    {
+        var kase = Vorlage.Load();
+        foreach (var inv in kase.Invoices) inv.Date = null;
+
+        var html = Html.Render(kase, Rules, Calculation.Run(kase, Rules), null);
+
+        Assert.Contains("2024-04711", html);
+        Assert.Contains("<td class=\"ref\"></td>", html);
+    }
+
     static RuleSet WithTemplates(params ReportTemplate[] templates)
     {
         var rs = TestData.Seed();

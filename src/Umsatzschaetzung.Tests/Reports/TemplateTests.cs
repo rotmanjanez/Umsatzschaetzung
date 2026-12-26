@@ -151,6 +151,20 @@ public class TemplateTests
     public void AnUnknownFilterIsAnError(string source) => Assert.Throws<TemplateError>(() => Render(source));
 
     [Theory]
+    [InlineData("date")]
+    [InlineData("day")]
+    [InlineData("cents")]
+    [InlineData("bp")]
+    [InlineData("portions")]
+    [InlineData("group")]
+    [InlineData("milli")]
+    [InlineData("micro")]
+    [InlineData("qty:einheit")]
+    [InlineData("quantity:code")]
+    [InlineData("price:basis:code")]
+    public void AMissingValueStaysEmpty(string filter) => Assert.Equal("<>", Render("<{{ nichts | " + filter + " }}>"));
+
+    [Theory]
     [InlineData("{{ titel | cents }}")]
     [InlineData("{{ wahr | bp }}")]
     [InlineData("{{ titel | sparte | cents }}")]

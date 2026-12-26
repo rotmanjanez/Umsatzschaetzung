@@ -9,6 +9,7 @@ public class PartRow : Observable
     Product? part;
     List<Product> options;
     int unitIndex;
+    bool swapping;
     List<string> codes = [], units = [];
 
     public PartRow(List<Product> options, string? partId, string? unit)
@@ -19,15 +20,17 @@ public class PartRow : Observable
     }
 
     public List<Product> Options { get => options; private set => Set(ref options, value); }
-    public Product? Part { get => part; set { if (!Set(ref part, value)) return; Rescale(UnitCode, false); Raise(nameof(Title)); } }
+    public Product? Part { get => part; set { if (!Set(ref part, value)) return; Rescale(UnitCode, false); Raise(nameof(Title)); Picked(); } }
     public string Title => part?.Name ?? "neues Produkt";
     public List<string> Units { get => units; private set => Set(ref units, value); }
     // The box drops its index while its items are swapped; a line always has a unit.
-    public int UnitIndex { get => unitIndex; set { if (value >= 0 && Set(ref unitIndex, value)) RaiseUnit(); } }
+    public int UnitIndex { get => swapping ? -1 : unitIndex; set { if (value >= 0 && Set(ref unitIndex, value)) RaiseUnit(); } }
     public string UnitCode => codes[unitIndex];
     // A line stored before its product changed unit keeps its number and says so, rather than reading it in another.
     public bool UnitMismatch => Counted() is { } s && Model.Units.Lookup(UnitCode)?.Base != s;
     public string? UnitHint => UnitMismatch ? $"Das Produkt zählt in {Format.UnitName(Counted()!.Value)}: Menge und Einheit prüfen." : null;
+
+    protected virtual void Picked() { }
 
     Unit? Counted() => part is null ? null : Scale.Of(part);
 
@@ -79,7 +82,11 @@ public class PartRow : Observable
         var fits = keep is not null && (scale is null || Model.Units.Lookup(keep)?.Base == scale);
         if (keep is not null && !codes.Contains(keep) && Model.Units.Lookup(keep) is not null && (fits || stored)) codes.Add(keep);
         unitIndex = Math.Max(codes.IndexOf(keep ?? ""), 0);
+        // An index that stays the same is not handed to the box again, and it would stand empty with its new items.
+        swapping = true;
+        Raise(nameof(UnitIndex));
         Units = [.. codes.Select(Model.Units.Label)];
+        swapping = false;
         Raise(nameof(UnitIndex));
         RaiseUnit();
     }
@@ -90,8 +97,16 @@ public sealed class CaseRecipeRow(List<Product> options, PartLine? line) : PartR
     string amount = line?.Amount.ToString() ?? "", catalogValue = "", note = "";
 
     public string Amount { get => amount; set { if (!Set(ref amount, value)) return; Raise(nameof(AmountInvalid)); Raise(nameof(AmountHint)); } }
-    public bool AmountInvalid => amount.Trim() != "" && Input.Int(amount) is not > 0;
+    // A line with a product but no amount does not count, which it has to say.
+    public bool AmountInvalid => (amount.Trim() != "" || Part is not null) && Input.Int(amount) is not > 0;
     public string AmountHint => AmountInvalid ? "Ungültig: eine ganze Zahl größer 0 eingeben" : "";
+    protected override void Picked()
+    {
+        Raise(nameof(AmountInvalid));
+        Raise(nameof(AmountHint));
+        Raise(nameof(RemoveName));
+    }
+
     public string RemoveName => Part is null ? "Produkt entfernen" : $"„{Part.Name}“ entfernen";
     public string CatalogValue { get => catalogValue; set { if (Set(ref catalogValue, value)) Raise(nameof(Differs)); } }
     public bool Differs => catalogValue != "";
@@ -103,14 +118,15 @@ public sealed class CaseRecipeRow(List<Product> options, PartLine? line) : PartR
         : null;
 }
 
+// What is edited of a recipe: the case's own lines, or the catalog's until one is changed.
 public sealed class RecipeEditor(string productId) : Observable
 {
+    List<Product> options = [];
+    List<PartLine> filled = [];
     bool adjusted, stale, emptied;
-    List<RecipeUse> uses = [];
 
     public string ProductId { get; } = productId;
     public bool Adjusted { get => adjusted; set => Set(ref adjusted, value); }
-    public List<RecipeUse> Uses { get => uses; set => Set(ref uses, value); }
     public ObservableCollection<CaseRecipeRow> Rows { get; } = [];
     public bool Stale { get => stale; set => Set(ref stale, value); }
     public bool Emptied { get => emptied; set => Set(ref emptied, value); }
@@ -120,8 +136,28 @@ public sealed class RecipeEditor(string productId) : Observable
     public static string Amount(PartLine l) =>
         Format.Qty(Scale.ToBase(l.Amount, l.Unit), Model.Units.Lookup(l.Unit)?.Base ?? Unit.Piece);
 
-    public void Add(CaseRecipeRow row)
+    // The state of the catalog recipe the lines were taken from.
+    public long Basis { get; private set; }
+
+    // Still as filled, so a newer catalog recipe may take the place of the lines.
+    public bool Untouched => Rows.Count == filled.Count && Recipes.Same(Lines(), filled);
+
+    public void Fill(List<PartLine> lines, long basis, List<Product> products)
     {
+        (filled, Basis, options) = (lines, basis, products);
+        Rows.Clear();
+        foreach (var l in lines) Add(l);
+        Emptied = false;
+    }
+
+    public void Remove(CaseRecipeRow row)
+    {
+        if (Rows.Remove(row)) Edited?.Invoke();
+    }
+
+    public void Add(PartLine? line)
+    {
+        var row = new CaseRecipeRow(options, line);
         row.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(CaseRecipeRow.Part) or nameof(CaseRecipeRow.Amount) or nameof(CaseRecipeRow.UnitIndex))

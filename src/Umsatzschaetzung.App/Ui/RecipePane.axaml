@@ -1,0 +1,73 @@
+<UserControl x:Class="Umsatzschaetzung.App.Ui.RecipePane"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Umsatzschaetzung.App.Ui"
+             x:DataType="ui:RecipeEditor">
+    <DockPanel>
+        <Border x:Name="ErrorBanner" DockPanel.Dock="Top" Theme="{StaticResource ErrorBanner}" IsVisible="False">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Theme="{StaticResource ErrorBannerClose}" Click="DismissError"
+                        AutomationProperties.AutomationId="RecipeErrorClose"/>
+                <TextBlock x:Name="ErrorText" Theme="{StaticResource ErrorBannerText}" AutomationProperties.LiveSetting="Assertive"/>
+            </DockPanel>
+        </Border>
+        <!-- The buttons stay in reach where the window is low: only the lines give way and scroll. -->
+        <Grid Margin="24" RowDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                <TextBlock x:Name="Heading" Theme="{StaticResource SectionHeader}" Margin="0" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.HeadingLevel="2"/>
+                <Border Grid.Column="1" Theme="{StaticResource Badge}" Margin="8,0,0,0" ToolTip.Tip="Es gilt das Rezept aus dem Katalog." IsVisible="{Binding !Adjusted}">
+                    <TextBlock Text="Katalog" Theme="{StaticResource BadgeText}" AutomationProperties.HelpText="Es gilt das Rezept aus dem Katalog."/>
+                </Border>
+                <Border Grid.Column="1" Theme="{StaticResource BadgeInfo}" Margin="8,0,0,0" IsVisible="{Binding Adjusted}"
+                        ToolTip.Tip="Gilt nur in dieser Prüfung, der Katalog bleibt unverändert.">
+                    <TextBlock Text="Nur diese Prüfung" Theme="{StaticResource BadgeText}" AutomationProperties.HelpText="Gilt nur in dieser Prüfung, der Katalog bleibt unverändert."/>
+                </Border>
+            </Grid>
+            <TextBlock Grid.Row="1" Text="Änderungen gelten nur in dieser Prüfung, der Katalog bleibt unverändert." Theme="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="420">
+                <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="ui:CaseRecipeRow">
+                            <StackPanel Margin="0,0,0,10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <ui:ProductBox Choices="{Binding Options}" SelectedItem="{Binding Part, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                                                   AutomationProperties.AutomationId="RecipePart"/>
+                                    <Button Grid.Column="1" Theme="{StaticResource DangerIcon}" ToolTip.Tip="Produkt entfernen" Click="RemoveLine"
+                                            AutomationProperties.Name="{Binding RemoveName}" AutomationProperties.AutomationId="RecipeRemovePart">
+                                        <PathIcon Data="{StaticResource DeleteIcon}" Width="14" Height="14"/>
+                                    </Button>
+                                </Grid>
+                                <Grid ColumnDefinitions="96,Auto,*" Margin="0,4,0,0">
+                                    <TextBox Theme="{StaticResource NumberBox}" Text="{Binding Amount, Mode=TwoWay}" Classes.invalid="{Binding AmountInvalid}"
+                                             AutomationProperties.Name="Menge" AutomationProperties.HelpText="{Binding AmountHint}"
+                                             AutomationProperties.AutomationId="RecipeAmount"/>
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Units}" SelectedIndex="{Binding UnitIndex, Mode=TwoWay}" Classes.invalid="{Binding UnitMismatch}" ToolTip.Tip="{Binding UnitHint}" AutomationProperties.HelpText="{Binding UnitHint}"
+                                              Width="120" Margin="6,0,0,0" AutomationProperties.Name="Einheit" AutomationProperties.AutomationId="RecipeUnit"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding CatalogValue}" Theme="{StaticResource Muted}" FontSize="12"
+                                               Margin="10,0,0,0" IsVisible="{Binding Differs}"/>
+                                </Grid>
+                                <TextBlock Text="{Binding Note}" Theme="{StaticResource Muted}" Margin="0,2,0,0" IsVisible="{Binding HasNote}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Grid.Row="3" Text="Ohne gültige Zeile bleibt die zuletzt gespeicherte Rezeptur in Kraft." Theme="{StaticResource Muted}"
+                       FontSize="12" Margin="0,0,0,8" IsVisible="{Binding Emptied}"/>
+            <Button Grid.Row="4" Theme="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Click="AddLine" ToolTip.Tip="Produkt hinzufügen"
+                    AutomationProperties.Name="Produkt hinzufügen" AutomationProperties.AutomationId="RecipeAddPart">
+                <PathIcon Data="{StaticResource NewIcon}" Width="14" Height="14"/>
+            </Button>
+            <TextBlock Grid.Row="5" Text="Katalogrezept seit der Anpassung geändert" Theme="{StaticResource Muted}" Margin="0,10,0,0" IsVisible="{Binding Stale}"/>
+            <DockPanel Grid.Row="6" Margin="0,20,0,0" LastChildFill="False">
+                <Button DockPanel.Dock="Right" Content="Fertig" Theme="{StaticResource PrimaryButton}" Margin="0" x:Name="DoneButton" Click="Done" AutomationProperties.AutomationId="RecipeDone"/>
+                <Button Content="Auf Katalog zurücksetzen" Theme="{StaticResource SecondaryButton}" Foreground="{DynamicResource DangerBrush}" Click="Reset" IsVisible="{Binding Adjusted}"
+                        AutomationProperties.HelpText="Verwirft die Rezeptur dieser Prüfung, danach gilt das Katalogrezept." AutomationProperties.AutomationId="RecipeReset"
+                        ToolTip.Tip="Verwirft die Rezeptur dieser Prüfung, danach gilt das Katalogrezept."/>
+                <Button Content="In den Katalog übernehmen" Theme="{StaticResource SecondaryButton}" Click="Promote" IsVisible="{Binding Adjusted}"
+                        AutomationProperties.HelpText="Macht diese Rezeptur zum Katalogrezept für alle Prüfungen." AutomationProperties.AutomationId="RecipePromote"
+                        ToolTip.Tip="Macht diese Rezeptur zum Katalogrezept für alle Prüfungen."/>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

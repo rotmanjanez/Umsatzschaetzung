@@ -244,7 +244,22 @@ public sealed class MappingDetailModel : Observable
         Raise(nameof(SnippetsTitle));
     }
 
+    // Another item starts on its suggestions, with nothing picked by hand.
+    public void Clear()
+    {
+        Fill([]);
+        Manual = false;
+        Product = null;
+    }
+
+    // Suggestions may take a while; whoever is picking by hand by then goes on doing so.
     public void SetCandidates(List<CandidateRow> candidates)
+    {
+        Fill(candidates);
+        if (candidates.Count == 0) Manual = true;
+    }
+
+    void Fill(List<CandidateRow> candidates)
     {
         foreach (var c in Candidates) c.Changed -= CandidateChanged;
         Candidates.Clear();
@@ -254,7 +269,6 @@ public sealed class MappingDetailModel : Observable
             Candidates.Add(row);
         }
         if (Candidates.Count > 0) Candidates[0].Selected = true;
-        Manual = Candidates.Count == 0;
         Raise(nameof(NoCandidates));
         CandidateChanged();
     }
@@ -263,7 +277,7 @@ public sealed class MappingDetailModel : Observable
     {
         Raise(nameof(CanAssign));
         Raise(nameof(AssignLabel));
-        Prefill();
+        Prefill(keep: manual);
     }
 
     void Prefill(bool keep = false)
@@ -335,7 +349,7 @@ public partial class MappingDetail : UserControl
     {
         var seq = ++suggestSeq;
         Group = g;
-        model.SetCandidates([]);
+        model.Clear();
         model.ClearSnippets();
         if (g is null || Session.Case is null)
         {
@@ -363,7 +377,10 @@ public partial class MappingDetail : UserControl
             model.Loading = false;
             model.SetCandidates(Rows(candidates, g.MappingId));
         });
-        if (seq == suggestSeq) model.Loading = false;
+        if (seq != suggestSeq || !model.Loading) return;
+        // The lookup failed: without suggestions only picking by hand is left.
+        model.Loading = false;
+        model.SetCandidates([]);
     }
 
     // Each position the group was built from, in the order they were delivered. The rows are there at
