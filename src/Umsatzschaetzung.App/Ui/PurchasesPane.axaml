@@ -1,0 +1,74 @@
+<UserControl x:Class="Umsatzschaetzung.App.Ui.PurchasesPane"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Umsatzschaetzung.App.Ui"
+             x:DataType="ui:PurchaseModel">
+    <UserControl.Styles>
+        <Style Selector="ListBox#Items ListBoxItem" x:DataType="ui:IPurchaseItem">
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Spoken}"/>
+        </Style>
+        <Style Selector="PathIcon.fold.open">
+            <Setter Property="RenderTransform" Value="rotate(90deg)"/>
+        </Style>
+        <Style Selector="TextBlock.text">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+    </UserControl.Styles>
+    <Panel>
+        <TextBlock Text="Keine: kein Einkauf geht in eine Rezeptur ein." Theme="{StaticResource Muted}" VerticalAlignment="Top" IsVisible="{Binding Empty}"/>
+        <Border Theme="{StaticResource Panel}" ClipToBounds="True" IsVisible="{Binding !Empty}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="8" LastChildFill="False">
+                    <ui:SearchBox x:Name="Search" DockPanel.Dock="Right" AutomationProperties.Name="Einkäufe filtern" AutomationProperties.AutomationId="PurchasesSearch"/>
+                    <Button Content="Alle aufklappen" Theme="{StaticResource SecondaryButton}" Click="UnfoldAll" AutomationProperties.AutomationId="PurchasesUnfoldAll"/>
+                    <Button Content="Alle zuklappen" Theme="{StaticResource SecondaryButton}" Click="FoldAll" AutomationProperties.AutomationId="PurchasesFoldAll"/>
+                </DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="8,4" ColumnDefinitions="24,96,140,*,120,120,120,36" AutomationProperties.AccessibilityView="Raw">
+                    <TextBlock Grid.Column="1" Classes="text" Text="Datum" Theme="{StaticResource Muted}"/>
+                    <TextBlock Grid.Column="2" Classes="text" Text="Rechnung" Theme="{StaticResource Muted}"/>
+                    <TextBlock Grid.Column="3" Classes="text" Text="Position" Theme="{StaticResource Muted}"/>
+                    <TextBlock Grid.Column="4" Text="Laut Rechnung" Theme="{StaticResource Muted}" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Column="5" Text="Menge" Theme="{StaticResource Muted}" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Column="6" Text="Netto" Theme="{StaticResource Muted}" HorizontalAlignment="Right"/>
+                </Grid>
+                <Panel>
+                    <ListBox x:Name="Items" ItemsSource="{Binding Items}" Background="Transparent" Tapped="ItemTapped" DoubleTapped="ItemDoubleTapped"
+                             AutomationProperties.Name="Einkäufe je Ware" AutomationProperties.AutomationId="PurchasesList"
+                             AutomationProperties.HelpText="Eingabe klappt eine Ware auf oder zu und öffnet die Rechnung einer Position">
+                        <ListBox.DataTemplates>
+                            <DataTemplate x:DataType="ui:PurchaseGroup">
+                                <Grid ColumnDefinitions="24,*,120,120,120,36" Background="Transparent">
+                                    <PathIcon Classes="fold" Classes.open="{Binding Open}" Data="{StaticResource ForwardIcon}" Width="10" Height="10" HorizontalAlignment="Left"/>
+                                    <TextBlock Grid.Column="1" Classes="text" Text="{Binding Name}" FontWeight="SemiBold" ToolTip.Tip="{Binding Name}"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Count}" Theme="{StaticResource Muted}" TextWrapping="NoWrap" HorizontalAlignment="Right"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Qty}" Theme="{StaticResource Number}" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding Net}" Theme="{StaticResource Number}" FontWeight="SemiBold"/>
+                                </Grid>
+                            </DataTemplate>
+                            <DataTemplate x:DataType="ui:PurchaseLine">
+                                <Grid ColumnDefinitions="24,96,140,*,120,120,120,36" Background="Transparent">
+                                    <TextBlock Grid.Column="1" Classes="text" Text="{Binding Date}"/>
+                                    <TextBlock Grid.Column="2" Classes="text" Text="{Binding Invoice}" ToolTip.Tip="{Binding Invoice}"/>
+                                    <TextBlock Grid.Column="3" Classes="text" Text="{Binding Name}" ToolTip.Tip="{Binding Name}"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding Quantity}" Theme="{StaticResource Number}"/>
+                                    <TextBlock Grid.Column="5" Text="{Binding Qty}" Theme="{StaticResource Number}"/>
+                                    <TextBlock Grid.Column="6" Text="{Binding Net}" Theme="{StaticResource Number}"/>
+                                    <Button Grid.Column="7" IsTabStop="False" Theme="{StaticResource IconButton}" HorizontalAlignment="Right" ToolTip.Tip="Rechnung öffnen" Click="OpenInvoice"
+                                            AutomationProperties.Name="{Binding OpenTip}" AutomationProperties.AutomationId="PurchasesOpenInvoice">
+                                        <PathIcon Data="{StaticResource OpenIcon}" Width="12" Height="12"/>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.DataTemplates>
+                    </ListBox>
+                    <ui:NoResults Search="{Binding #Search}"/>
+                </Panel>
+            </DockPanel>
+        </Border>
+    </Panel>
+</UserControl>

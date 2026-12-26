@@ -206,6 +206,9 @@
                     <ItemsControl Margin="0,16,16,8" ItemsSource="{Binding Yields}" ItemTemplate="{StaticResource YieldGroupTemplate}" MaxWidth="960" HorizontalAlignment="Left"/>
                 </ScrollViewer>
             </TabItem>
+            <TabItem Header="Einkäufe" AutomationProperties.AutomationId="CalcPurchasesTab">
+                <ui:PurchasesPane x:Name="Purchases" Margin="0,16,0,0"/>
+            </TabItem>
             <TabItem x:Name="ExcludedPage" Header="Übrige Einkäufe" AutomationProperties.AutomationId="CalcExcludedTab">
                 <DockPanel DataContext="{Binding Exclusions}" x:DataType="ui:ExclusionModel" Margin="0,16,0,0">
                     <TextBlock DockPanel.Dock="Bottom" Text="{Binding Deposit}" Theme="{StaticResource Muted}" Margin="0,12,0,0" IsVisible="{Binding HasDeposit}" TextWrapping="Wrap"/>

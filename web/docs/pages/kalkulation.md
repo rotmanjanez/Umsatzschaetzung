@@ -17,8 +17,8 @@ Verkauf, Ware für Ware.
 Jede Änderung an Rechnungen, Zuordnung, Sortiment, Rezepten oder
 Ertragsregeln rechnet die Kalkulation sofort neu.
 
-Der Reiter hat vier Seiten: **Portionen**, **Ertragsregeln**, **Übrige
-Einkäufe** und zuletzt das **Ergebnis**.
+Der Reiter hat fünf Seiten: **Portionen**, **Ertragsregeln**, **Einkäufe**,
+**Übrige Einkäufe** und zuletzt das **Ergebnis**.
 
 ## Sortiment { #sortiment }
 
@@ -133,6 +133,24 @@ eingetragen. Nachprüfbar bleibt er durch den Bericht, der das Rezept so
 führt, wie es gerechnet ist. Ist ein Rezept für jeden Betrieb falsch, gehört die Korrektur in den Katalog; weicht
 nur dieser Betrieb belegbar ab, etwa mit größeren Portionen oder einem anderen
 Salat, in die Prüfung.
+
+## Einkäufe { #einkaeufe }
+
+Diese Seite zeigt, welche Rechnungspositionen in die Rezepturen eingehen, je
+Ware zusammengefasst. Waren, die so verkauft werden, wie sie eingekauft sind,
+stehen ebenfalls hier. In der Zeile der Ware stehen die Zahl der Positionen, die
+eingekaufte Menge und der Nettobetrag.
+
+Zu Beginn ist alles zugeklappt. Ein Klick auf eine Ware zeigt ihre Positionen,
+die älteste Rechnung zuerst, mit der Menge laut Rechnung und umgerechnet in die
+Einheit der Ware; ein weiterer Klick klappt sie wieder zu. **Alle aufklappen** und
+**Alle zuklappen** gelten für alle gezeigten Waren. Der Filter findet
+eine Ware über ihren Namen, den Text ihrer Positionen und die Rechnungsnummer.
+Das Symbol am Ende einer Position oder ein Doppelklick öffnet die Rechnung.
+
+Bestand steht nicht hier, sondern unter [Prüfung](pruefung.md#bestand). Lässt
+sich die Menge einer Position nicht umrechnen, steht sie unter
+[Übrige Einkäufe](#nicht-berucksichtigt).
 
 ## Übrige Einkäufe { #nicht-berucksichtigt }
 

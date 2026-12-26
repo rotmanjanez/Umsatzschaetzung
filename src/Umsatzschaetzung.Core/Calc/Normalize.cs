@@ -79,6 +79,7 @@ public static class Normalize
                 {
                     InvoiceId = inv.Id,
                     Invoice = Names.Invoice(inv),
+                    Date = inv.Date,
                     LineNo = line.No,
                     Name = line.Name,
                     Quantity = line.Quantity,

@@ -98,6 +98,7 @@ public partial class CalcView : Screen
         timer.Tick += (_, _) => _ = Flush();
         Mapping.Attach(session, () => Ct, key => At(GroupItem + key));
         Mapping.Assigned += _ => Reassigned();
+        Purchases.Attach(session);
     }
 
     protected override async void OnEnter()
@@ -264,6 +265,7 @@ public partial class CalcView : Screen
         model.Revenue.Replace(Revenue(vat));
         model.Markups.Replace(Markups(r));
         model.Summary.Replace(Summary(r));
+        Purchases.Fill(kase.Id, r);
         ShowExclusions(kase, catalog, r);
         model.HasResult = true;
     }

@@ -155,6 +155,7 @@ public sealed class Purchase
 {
     public string InvoiceId { get; set; } = "";
     public string Invoice { get; set; } = "";
+    public DateOnly? Date { get; set; }
     public long LineNo { get; set; }
     public string Name { get; set; } = "";
     public long Quantity { get; set; }

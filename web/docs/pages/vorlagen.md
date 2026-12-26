@@ -627,6 +627,7 @@ mit der installierten Version überein. Als JSON Schema:
 |---|---|
 | `invoiceId` | Text |
 | `invoice` | Text |
+| `date` | Datum? |
 | `lineNo` | Zahl |
 | `name` | Text |
 | `quantity` | Zahl |
